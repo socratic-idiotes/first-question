@@ -1,0 +1,222 @@
+#!/usr/bin/env bash
+# bonsai — Simple daily launcher for Ternary-Bonsai-2.5-27B (tuned for RTX 4050 6GB + Ryzen 7 7445HS)
+set -euo pipefail
+
+BONSAI_HOME="${BONSAI_HOME:-$HOME/bonsai}"
+BIN_DIR="$BONSAI_HOME/bin/custom"
+MODEL="$BONSAI_HOME/models/Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf"
+MMPROJ="$BONSAI_HOME/models/Ternary-Bonsai-2.5-27B-mmproj-Q8_0.gguf"
+
+# Hardware-tuned constants (see ~/bonsai/PROVENANCE.md)
+THREADS=6
+OT_BASE='(token_embd\.weight|blk\.64\..*)=CPU'
+
+MODE="daily"
+HARNESS=""
+HOST="127.0.0.1"
+PORT="8080"
+PORT_EXPLICIT=0
+VISION=0
+NO_THINK=0
+DRY_RUN=0
+EXTRA_ARGS=()
+HARNESS_ARGS=()
+
+usage() {
+  cat <<'EOF'
+bonsai — Spin up Ternary-Bonsai-2.5-27B tuned for this laptop (RTX 4050 6GB + Ryzen 7 Zen 4)
+
+Usage:
+  bonsai [preset] [options] [-- extra llama.cpp flags]
+  bonsai launch <pi|opencode> [preset] [options] [-- extra harness flags]
+
+Presets (pick one, or omit for daily default):
+  daily     16K context, ~16-19 tok/s — Best all-around balance & stability (DEFAULT)
+  fast       8K context, ~19-23 tok/s — Snappy everyday chat & quick coding
+  turbo      4K context, ~19-25 tok/s — 100% GPU (0 CPU layers); tight VRAM, short bursts
+  long      32K context, ~13-14 tok/s — Long documents, logs, and big code files
+  precise   16K context, ~14-16 tok/s — 4-bit (q4_0) KV cache for extra recall fidelity
+  chat       8K context in terminal   — Interactive CLI chat (no web server)
+
+Launch directly into an agent harness (zero global config edits):
+  bonsai launch pi [preset]         Start/reuse server & launch Pi pointed at local/bonsai
+  bonsai launch opencode [preset]   Start/reuse server & launch OpenCode pointed at local/bonsai
+
+Options:
+  --vision         Enable image input (runs vision encoder on CPU = 0 extra VRAM)
+  --no-think       Skip internal step-by-step thinking for faster casual replies
+  --port PORT      Server port (default: 8080)
+  --lan            Listen on 0.0.0.0 so other devices on your Wi-Fi/LAN can connect
+  --dry-run        Print the exact command without starting it
+  -h, --help       Show this help
+
+Examples:
+  bonsai                      # Daily driver web UI & API at http://127.0.0.1:8080
+  bonsai launch pi            # Spin up 16K server + launch Pi on local/bonsai
+  bonsai launch opencode long # Spin up 32K server + launch OpenCode on local/bonsai
+  bonsai fast                 # Faster 8K mode (~20+ tok/s)
+  bonsai fast --no-think      # Fastest casual Q&A
+  bonsai --vision             # Daily driver + image uploads
+  bonsai long --port 8081     # 32K context on port 8081
+  bonsai chat                 # Quick terminal chat
+  bonsai -- --temp 0.2        # Pass any raw llama-server flag after '--'
+
+Docs: ~/bonsai/README.md (plain-English guide) | ~/bonsai/PROVENANCE.md (benchmarks)
+EOF
+}
+
+# Parse optional leading 'launch <harness>' and/or preset
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    launch)
+      [[ $# -ge 2 ]] || { echo "Error: launch requires a harness (pi or opencode)" >&2; exit 1; }
+      HARNESS="$2"; shift 2 ;;
+    daily|balanced|default) MODE="daily"; shift ;;
+    fast)                   MODE="fast"; shift ;;
+    turbo)                  MODE="turbo"; shift ;;
+    long)                   MODE="long"; shift ;;
+    precise|q4)             MODE="precise"; shift ;;
+    chat|cli)               MODE="chat"; shift ;;
+    -h|--help|help)         usage; exit 0 ;;
+    *)                      break ;;
+  esac
+done
+
+# Parse optional flags
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --vision)   VISION=1; shift ;;
+    --no-think) NO_THINK=1; shift ;;
+    --port)
+      [[ $# -ge 2 ]] || { echo "Error: --port requires a number" >&2; exit 1; }
+      PORT="$2"; PORT_EXPLICIT=1; shift 2 ;;
+    --lan)      HOST="0.0.0.0"; shift ;;
+    --dry-run)  DRY_RUN=1; shift ;;
+    -h|--help)  usage; exit 0 ;;
+    --)
+      shift
+      if [[ -n "$HARNESS" ]]; then
+        HARNESS_ARGS+=("$@")
+      else
+        EXTRA_ARGS+=("$@")
+      fi
+      break ;;
+    *)
+      if [[ -n "$HARNESS" ]]; then
+        HARNESS_ARGS+=("$1")
+      else
+        EXTRA_ARGS+=("$1")
+      fi
+      shift ;;
+  esac
+done
+
+# Sanity check files
+[[ -f "$MODEL" ]] || { echo "Error: Model not found at $MODEL" >&2; exit 1; }
+[[ -x "$BIN_DIR/llama-server" ]] || { echo "Error: Custom binary not found in $BIN_DIR" >&2; exit 1; }
+
+# Preset hardware layout (all verified for 5,821 MiB CUDA VRAM ceiling)
+case "$MODE" in
+  daily)
+    NGL=63; CTX=16384; BATCH=256; UBATCH=128; KV="pq2_0m"
+    DESC="Daily Driver (16K ctx | pq2_0m KV | 63/65 GPU | ~16-19 tok/s)"
+    ;;
+  fast)
+    NGL=65; CTX=8192; BATCH=256; UBATCH=128; KV="pq2_0m"
+    DESC="Fast Mode (8K ctx | pq2_0m KV | 65/65 -> 1 CPU layer | ~19-23 tok/s)"
+    ;;
+  turbo)
+    NGL=99; CTX=4096; BATCH=64; UBATCH=64; KV="pq2_0m"
+    DESC="Turbo Mode (4K ctx | pq2_0m KV | 100% GPU | ~19-25 tok/s)"
+    ;;
+  long)
+    NGL=61; CTX=32768; BATCH=256; UBATCH=128; KV="pq2_0m"
+    DESC="Long Context (32K ctx | pq2_0m KV | 61/65 GPU | ~13-14 tok/s)"
+    ;;
+  precise)
+    NGL=62; CTX=16384; BATCH=512; UBATCH=256; KV="q4_0"
+    DESC="Precise Memory (16K ctx | q4_0 KV | 62/65 GPU | ~14-16 tok/s)"
+    ;;
+  chat)
+    NGL=65; CTX=8192; BATCH=256; UBATCH=128; KV="pq2_0m"
+    DESC="Terminal Chat (8K ctx | pq2_0m KV | ~19-23 tok/s)"
+    ;;
+esac
+
+COMMON_ARGS=(
+  -m "$MODEL"
+  -ngl "$NGL"
+  -c "$CTX"
+  -b "$BATCH"
+  -ub "$UBATCH"
+  -fa on
+  -t "$THREADS"
+  -ctk "$KV"
+  -ctv "$KV"
+  --load-mode none
+  -ot "$OT_BASE"
+  --jinja
+)
+
+if [[ "$VISION" -eq 1 ]]; then
+  [[ -f "$MMPROJ" ]] || { echo "Error: Vision projector not found at $MMPROJ" >&2; exit 1; }
+  COMMON_ARGS+=(--mmproj "$MMPROJ" --no-mmproj-offload)
+fi
+
+if [[ "$NO_THINK" -eq 1 ]]; then
+  COMMON_ARGS+=(--reasoning off)
+fi
+
+if [[ "$MODE" == "chat" && -z "$HARNESS" ]]; then
+  CMD=("$BIN_DIR/llama-cli" "${COMMON_ARGS[@]}" "${EXTRA_ARGS[@]}")
+else
+  CMD=(
+    "$BIN_DIR/llama-server"
+    "${COMMON_ARGS[@]}"
+    -np 1
+    --no-warmup
+    --alias bonsai
+    --host "$HOST"
+    --port "$PORT"
+    "${EXTRA_ARGS[@]}"
+  )
+fi
+
+if [[ -n "$HARNESS" ]]; then
+  MODEL_ALIAS="bonsai"
+  MODEL_DISPLAY="Ternary-Bonsai-2.5-27B (local)"
+  SERVER_ENV=("GGML_CUDA_FWHT_MMQ=0")
+  # shellcheck source=/home/anon/bonsai/scripts/_launch_harness.sh
+  source "$BONSAI_HOME/scripts/_launch_harness.sh"
+  launch_with_harness
+  exit $?
+fi
+
+# Critical environment setup:
+# 1. Unset LD_LIBRARY_PATH so custom binaries use their baked-in RUNPATH (avoids stale prebuilt lib conflicts).
+# 2. GGML_CUDA_FWHT_MMQ=0 avoids PR #480's runtime VMM scratch spike on 6 GB VRAM while keeping Ada GDN prefill opt ON.
+if [[ "$DRY_RUN" -eq 1 ]]; then
+  printf 'env -u LD_LIBRARY_PATH GGML_CUDA_FWHT_MMQ=0'
+  printf ' %q' "${CMD[@]}"
+  printf '\n'
+  exit 0
+fi
+
+echo "================================================================"
+echo "  Ternary-Bonsai-2.5-27B  |  $DESC"
+if [[ "$VISION" -eq 1 ]]; then
+  echo "  Vision : ENABLED (CPU mmproj, 0 extra VRAM)"
+fi
+if [[ "$NO_THINK" -eq 1 ]]; then
+  echo "  Thinking: OFF (fast direct answers)"
+else
+  echo "  Thinking: AUTO (recommended for math/code/logic)"
+fi
+if [[ "$MODE" != "chat" ]]; then
+  echo "  Web UI : http://${HOST}:${PORT}"
+  echo "  API    : http://${HOST}:${PORT}/v1  (model: bonsai)"
+  echo "  Stop   : Press Ctrl+C"
+fi
+echo "================================================================"
+
+exec env -u LD_LIBRARY_PATH GGML_CUDA_FWHT_MMQ=0 "${CMD[@]}"
