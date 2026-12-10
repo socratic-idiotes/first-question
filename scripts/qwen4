@@ -1,0 +1,275 @@
+#!/usr/bin/env bash
+# qwen4 — Daily launcher for Qwen4-35B-A3B (tuned for RTX 4050 6GB + Ryzen 7 7445HS)
+set -euo pipefail
+
+BONSAI_HOME="${BONSAI_HOME:-$HOME/bonsai}"
+BIN_DIR="$BONSAI_HOME/bin/upstream"
+MODEL="$BONSAI_HOME/models/Qwen4-35-A3-Uncensored.gguf"
+MMPROJ="$BONSAI_HOME/models/Qwen4-35-A3-mmproj-BF16.gguf"
+HC_CLAMP_DEFAULT="$BONSAI_HOME/config/qwen4_hc_clamp.bin"
+
+# Hardware-tuned constants:
+# - 8 threads aligns 1:1 with Qwen4's 8 active experts/token (+21% pp, +5% tg vs -t 6; avoids -t 12 SMT cliff)
+# - Lazy mmap keeps the 10.73 GiB engram table on NVMe SSD; token_embd on CPU frees 266 MiB VRAM
+# - Dynamic GPU MoE cache (--moe-cache-mib + --moe-cache-cpu-share 0.75) beats static -ncmoe by +15%
+# - Anti-loop sampler defaults (A/B verified via ab_samplers.py: -40% tokens on code control,
+#   -43% hesitation density on competing-theory prompts, zero syntax regressions; overridable per-request)
+THREADS=8
+OT_BASE='(per_layer_token_embd\.weight|token_embd\.weight)=CPU'
+MOE_CPU_SHARE="0.75"
+
+MODE="daily"
+HARNESS=""
+HOST="127.0.0.1"
+PORT="8080"
+PORT_EXPLICIT=0
+VISION=0
+NO_THINK=0
+NO_MTP=0
+NO_HC_CLAMP=0
+DRY_RUN=0
+EXTRA_ARGS=()
+HARNESS_ARGS=()
+
+usage() {
+  cat <<'EOF'
+qwen4 — Spin up Qwen4-35B-A3B tuned for this laptop (RTX 4050 6GB + Ryzen 7 Zen 4 + NVMe)
+
+Usage:
+  qwen4 [preset] [options] [-- extra llama.cpp flags]
+  qwen4 launch <pi|opencode> [preset] [options] [-- extra harness flags]
+
+Presets (pick one, or omit for daily default):
+  daily     32K ctx | q8_0 KV | MTP2 + 2200M GPU MoE cache — ~37-48 tok/s (DEFAULT)
+  fast      16K ctx | q8_0 KV | MTP2 + 2500M GPU MoE cache — ~41-46 tok/s, fastest prefill
+  safe      32K ctx | q8_0 KV | MTP2 + 1600M GPU MoE cache — <5.0 GiB VRAM (~826 MiB free for desktop/IDE)
+  long      64K ctx | q4_0 KV | MTP2 + 1850M GPU MoE cache — ~33-43 tok/s, big repos & docs
+  ultra    128K ctx | q4_0 KV | No-MTP + 1800M GPU MoE cache — ~30-34 tok/s, massive context
+  chat      32K ctx in terminal                            — Interactive CLI chat (no web server)
+
+Launch directly into an agent harness (zero global config edits):
+  qwen4 launch pi [preset]         Start/reuse server & launch Pi pointed at local/qwen4
+  qwen4 launch opencode [preset]   Start/reuse server & launch OpenCode pointed at local/qwen4
+
+Options:
+  --vision         Enable image input (runs BF16 vision encoder on CPU = 0 extra VRAM)
+  --no-think       Skip internal step-by-step thinking for faster direct replies
+  --no-mtp         Disable MTP speculative decoding (slightly more VRAM headroom)
+  --no-hc-clamp    Disable native GPU 4-stream HC spiral clamp (on by default when config exists)
+  --port PORT      Server port (default: 8080)
+  --lan            Listen on 0.0.0.0 so other devices on your Wi-Fi/LAN can connect
+  --dry-run        Print the exact command without starting it
+  -h, --help       Show this help
+
+Examples:
+  qwen4                            # Daily driver 32K web UI & API at http://127.0.0.1:8080
+  qwen4 launch pi                  # Spin up 32K server + launch Pi on local/qwen4
+  qwen4 launch pi safe             # Launch Pi with <5 GiB VRAM preset
+  qwen4 launch opencode long       # Spin up 64K server + launch OpenCode on local/qwen4
+  qwen4 launch pi -- -p "hi"       # Pass extra flags directly to pi / opencode
+  qwen4 fast --no-think            # Snappiest 16K direct Q&A
+  qwen4 --vision                   # Daily driver + image uploads (0 extra VRAM)
+  qwen4 chat                       # Quick terminal chat
+EOF
+}
+
+# Parse optional leading 'launch <harness>' and/or preset (either order works!)
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    launch)
+      [[ $# -ge 2 ]] || { echo "Error: launch requires a harness (pi or opencode)" >&2; exit 1; }
+      HARNESS="$2"; shift 2 ;;
+    daily|balanced|default) MODE="daily"; shift ;;
+    fast|turbo)             MODE="fast"; shift ;;
+    safe|desktop)           MODE="safe"; shift ;;
+    long|64k)               MODE="long"; shift ;;
+    ultra|128k)             MODE="ultra"; shift ;;
+    chat|cli)               MODE="chat"; shift ;;
+    -h|--help|help)         usage; exit 0 ;;
+    *)                      break ;;
+  esac
+done
+
+# Parse optional flags
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --vision)   VISION=1; shift ;;
+    --no-think)    NO_THINK=1; shift ;;
+    --no-mtp)      NO_MTP=1; shift ;;
+    --no-hc-clamp) NO_HC_CLAMP=1; shift ;;
+    --port)
+      [[ $# -ge 2 ]] || { echo "Error: --port requires a number" >&2; exit 1; }
+      PORT="$2"; PORT_EXPLICIT=1; shift 2 ;;
+    --lan)      HOST="0.0.0.0"; shift ;;
+    --dry-run)  DRY_RUN=1; shift ;;
+    -h|--help)  usage; exit 0 ;;
+    --)
+      shift
+      if [[ -n "$HARNESS" ]]; then
+        HARNESS_ARGS+=("$@")
+      else
+        EXTRA_ARGS+=("$@")
+      fi
+      break ;;
+    *)
+      if [[ -n "$HARNESS" ]]; then
+        HARNESS_ARGS+=("$1")
+      else
+        EXTRA_ARGS+=("$1")
+      fi
+      shift ;;
+  esac
+done
+
+# Sanity check files
+[[ -f "$MODEL" ]] || { echo "Error: Model not found at $MODEL" >&2; exit 1; }
+[[ -x "$BIN_DIR/llama-server" ]] || { echo "Error: Upstream binary not found in $BIN_DIR" >&2; exit 1; }
+
+# Preset hardware layout (all verified for 5,821 MiB CUDA VRAM ceiling, 0 swap thrash)
+USE_MTP=1
+case "$MODE" in
+  daily)
+    CTX=32768; BATCH=1024; UBATCH=512; KV="q8_0"; CACHE_MIB=2200
+    DESC="Daily Driver (32K ctx | q8_0 KV | MTP2 + 2200M MoE cache | ~37-48 tok/s)"
+    ;;
+  fast)
+    CTX=16384; BATCH=1024; UBATCH=512; KV="q8_0"; CACHE_MIB=2500
+    DESC="Fast Mode (16K ctx | q8_0 KV | MTP2 + 2500M MoE cache | ~41-46 tok/s)"
+    ;;
+  safe)
+    CTX=32768; BATCH=512; UBATCH=256; KV="q8_0"; CACHE_MIB=1600
+    DESC="Desktop-Safe (32K ctx | q8_0 KV | <5 GiB VRAM | ~36-41 tok/s)"
+    ;;
+  long)
+    CTX=65536; BATCH=1024; UBATCH=512; KV="q4_0"; CACHE_MIB=1850
+    DESC="Long Context (64K ctx | q4_0 KV | MTP2 + 1850M MoE cache | ~33-43 tok/s)"
+    ;;
+  ultra)
+    CTX=131072; BATCH=512; UBATCH=256; KV="q4_0"; CACHE_MIB=1800; USE_MTP=0
+    DESC="Ultra Context (128K ctx | q4_0 KV | No-MTP + 1800M MoE cache | ~30-34 tok/s)"
+    ;;
+  chat)
+    CTX=32768; BATCH=1024; UBATCH=512; KV="q8_0"; CACHE_MIB=2200
+    DESC="Terminal Chat (32K ctx | q8_0 KV | MTP2 + 2200M MoE cache | ~37-48 tok/s)"
+    ;;
+esac
+
+if [[ "$NO_MTP" -eq 1 ]]; then
+  USE_MTP=0
+fi
+
+COMMON_ARGS=(
+  -m "$MODEL"
+  -ngl 99
+  -ncmoe 40
+  --moe-cache-mib "$CACHE_MIB"
+  --moe-cache-cpu-share "$MOE_CPU_SHARE"
+  -lm mmap
+  -lzm on
+  -ot "$OT_BASE"
+  -c "$CTX"
+  -b "$BATCH"
+  -ub "$UBATCH"
+  -ctk "$KV"
+  -ctv "$KV"
+  -fa on
+  -t "$THREADS"
+  --jinja
+  --temp 0.6
+  --top-p 0.95
+  --top-k 20
+  --min-p 0.0
+  --presence-penalty 1.5
+  --repeat-last-n 512
+)
+
+if [[ "$USE_MTP" -eq 1 ]]; then
+  COMMON_ARGS+=(--spec-type draft-mtp --spec-draft-n-max 2)
+fi
+
+if [[ "$VISION" -eq 1 ]]; then
+  [[ -f "$MMPROJ" ]] || { echo "Error: Vision projector not found at $MMPROJ" >&2; exit 1; }
+  COMMON_ARGS+=(--mmproj "$MMPROJ" --no-mmproj-offload)
+fi
+
+if [[ "$NO_THINK" -eq 1 ]]; then
+  COMMON_ARGS+=(--reasoning off)
+fi
+
+if [[ "$MODE" == "chat" && -z "$HARNESS" ]]; then
+  CMD=("$BIN_DIR/llama-cli" "${COMMON_ARGS[@]}" "${EXTRA_ARGS[@]}")
+else
+  CMD=(
+    "$BIN_DIR/llama-server"
+    "${COMMON_ARGS[@]}"
+    -np 1
+    --no-warmup
+    --alias qwen4
+    --host "$HOST"
+    --port "$PORT"
+    "${EXTRA_ARGS[@]}"
+  )
+fi
+
+# Native pure-GPU 4-stream HC spiral clamp (active only during reasoning decode; 0 extra VRAM/splits).
+# Honor explicit caller QWEN4_HC_CLAMP (including empty string to disable) and --no-hc-clamp.
+HC_CLAMP_PATH=""
+if [[ "$NO_HC_CLAMP" -eq 0 ]]; then
+  if [[ -n "${QWEN4_HC_CLAMP+x}" ]]; then
+    HC_CLAMP_PATH="$QWEN4_HC_CLAMP"
+  elif [[ -f "$HC_CLAMP_DEFAULT" ]]; then
+    HC_CLAMP_PATH="$HC_CLAMP_DEFAULT"
+  fi
+fi
+
+ENV_ARGS=()
+if [[ -n "$HC_CLAMP_PATH" ]]; then
+  ENV_ARGS+=("QWEN4_HC_CLAMP=$HC_CLAMP_PATH")
+else
+  ENV_ARGS+=(-u QWEN4_HC_CLAMP)
+fi
+
+if [[ -n "$HARNESS" ]]; then
+  MODEL_ALIAS="qwen4"
+  MODEL_DISPLAY="Qwen4-35B-A3B (local)"
+  SERVER_ENV=()
+  if [[ -n "$HC_CLAMP_PATH" ]]; then
+    SERVER_ENV+=("QWEN4_HC_CLAMP=$HC_CLAMP_PATH")
+  fi
+  # shellcheck source=/home/anon/bonsai/scripts/_launch_harness.sh
+  source "$BONSAI_HOME/scripts/_launch_harness.sh"
+  launch_with_harness
+  exit $?
+fi
+
+if [[ "$DRY_RUN" -eq 1 ]]; then
+  printf 'env -u LD_LIBRARY_PATH'
+  printf ' %q' "${ENV_ARGS[@]}"
+  printf ' %q' "${CMD[@]}"
+  printf '\n'
+  exit 0
+fi
+
+echo "================================================================"
+echo "  Qwen4-35B-A3B  |  $DESC"
+if [[ "$VISION" -eq 1 ]]; then
+  echo "  Vision : ENABLED (CPU BF16 mmproj, 0 extra VRAM)"
+fi
+if [[ "$NO_THINK" -eq 1 ]]; then
+  echo "  Thinking: OFF (fast direct answers)"
+else
+  echo "  Thinking: AUTO (recommended for math/code/logic)"
+fi
+if [[ -n "$HC_CLAMP_PATH" ]]; then
+  echo "  HC Clamp: ON ($HC_CLAMP_PATH)"
+else
+  echo "  HC Clamp: OFF"
+fi
+if [[ "$MODE" != "chat" ]]; then
+  echo "  Web UI : http://${HOST}:${PORT}"
+  echo "  API    : http://${HOST}:${PORT}/v1  (model: qwen4)"
+  echo "  Stop   : Press Ctrl+C"
+fi
+echo "================================================================"
+
+exec env -u LD_LIBRARY_PATH "${ENV_ARGS[@]}" "${CMD[@]}"
