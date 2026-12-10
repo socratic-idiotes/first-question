@@ -1,0 +1,235 @@
+# llama-swappo configuration — Unified Ollama + OpenAI router for local llama.cpp & Ollama
+# Docs: ~/bonsai/src/llama-swappo/docs/kb/
+# Start: swappo  (listens on 127.0.0.1:11434 by default)
+
+healthCheckTimeout: 180
+startPort: 15800
+globalTTL: 600 # auto-unload idle local llama-server after 10 minutes to free 6 GB VRAM
+logLevel: info
+logToStdout: "proxy,http"
+
+# Built-in SQLite activity + request/response capture storage (512 MB compressed cap).
+# Captures are written to /home/anon/bonsai/data/swappo_captures.db alongside swappo.db.
+store:
+  path: /home/anon/bonsai/data/swappo.db
+  persistCaptures: true
+captureBuffer: 512
+
+# External Ollama daemon peer (optional):
+# Start real Ollama on port 11435 (`OLLAMA_HOST=127.0.0.1:11435 ollama serve`) with a short
+# OLLAMA_KEEP_ALIVE (e.g. 1m) so it doesn't collide with local llama-server on your 6 GB VRAM.
+# Any native Ollama models are auto-discovered and routable as `ollama/<model-name>`.
+peers:
+  ollama:
+    proxy: http://127.0.0.1:11435
+    catalog:
+      refresh: 120
+
+models:
+  # ---------------------------------------------------------------------------
+  # Qwen4-35B-A3B (delegates to ~/bonsai/scripts/qwen4 to keep hardware tuning
+  # and any per-model launch/inference hooks in a single source of truth)
+  # ---------------------------------------------------------------------------
+  qwen4:
+    name: "Qwen4-35B-A3B (Daily 32K)"
+    description: "32K ctx | q8_0 KV | MTP2 + 2200M GPU MoE cache (~37-48 tok/s)"
+    aliases:
+      - "qwen4:latest"
+      - "qwen4:daily"
+    cmd: /home/anon/bonsai/scripts/qwen4 daily --port ${PORT}
+    useModelName: qwen4
+    capabilities:
+      in: [text]
+      out: [text]
+      tools: true
+      context: 32768
+    metadata:
+      architecture: qwen3
+      family: qwen
+      parameterSize: 35B
+      quantizationLevel: GGUF
+      contextLength: 32768
+      capabilities:
+        - completion
+        - tools
+        - thinking
+
+  "qwen4:fast":
+    name: "Qwen4-35B-A3B (Fast 16K)"
+    description: "16K ctx | q8_0 KV | MTP2 + 2500M GPU MoE cache (~41-46 tok/s)"
+    cmd: /home/anon/bonsai/scripts/qwen4 fast --port ${PORT}
+    useModelName: qwen4
+    capabilities:
+      in: [text]
+      out: [text]
+      tools: true
+      context: 16384
+    metadata:
+      architecture: qwen3
+      family: qwen
+      parameterSize: 35B
+      quantizationLevel: GGUF
+      contextLength: 16384
+      capabilities:
+        - completion
+        - tools
+        - thinking
+
+  "qwen4:safe":
+    name: "Qwen4-35B-A3B (Desktop-Safe 32K)"
+    description: "32K ctx | q8_0 KV | <5 GiB VRAM headroom (~36-41 tok/s)"
+    cmd: /home/anon/bonsai/scripts/qwen4 safe --port ${PORT}
+    useModelName: qwen4
+    capabilities:
+      in: [text]
+      out: [text]
+      tools: true
+      context: 32768
+    metadata:
+      architecture: qwen3
+      family: qwen
+      parameterSize: 35B
+      quantizationLevel: GGUF
+      contextLength: 32768
+      capabilities:
+        - completion
+        - tools
+        - thinking
+
+  "qwen4:long":
+    name: "Qwen4-35B-A3B (Long 64K)"
+    description: "64K ctx | q4_0 KV | MTP2 + 1850M GPU MoE cache (~33-43 tok/s)"
+    aliases:
+      - "qwen4:64k"
+    cmd: /home/anon/bonsai/scripts/qwen4 long --port ${PORT}
+    useModelName: qwen4
+    capabilities:
+      in: [text]
+      out: [text]
+      tools: true
+      context: 65536
+    metadata:
+      architecture: qwen3
+      family: qwen
+      parameterSize: 35B
+      quantizationLevel: GGUF
+      contextLength: 65536
+      capabilities:
+        - completion
+        - tools
+        - thinking
+
+  "qwen4:ultra":
+    name: "Qwen4-35B-A3B (Ultra 128K)"
+    description: "128K ctx | q4_0 KV | No-MTP + 1800M GPU MoE cache (~30-34 tok/s)"
+    aliases:
+      - "qwen4:128k"
+    cmd: /home/anon/bonsai/scripts/qwen4 ultra --port ${PORT}
+    useModelName: qwen4
+    capabilities:
+      in: [text]
+      out: [text]
+      tools: true
+      context: 131072
+    metadata:
+      architecture: qwen3
+      family: qwen
+      parameterSize: 35B
+      quantizationLevel: GGUF
+      contextLength: 131072
+      capabilities:
+        - completion
+        - tools
+        - thinking
+
+  "qwen4:vision":
+    name: "Qwen4-35B-A3B (Daily 32K + Vision)"
+    description: "32K ctx | CPU BF16 mmproj (0 extra VRAM)"
+    cmd: /home/anon/bonsai/scripts/qwen4 daily --vision --port ${PORT}
+    useModelName: qwen4
+    capabilities:
+      in: [text, image]
+      out: [text]
+      tools: true
+      context: 32768
+    metadata:
+      architecture: qwen3
+      family: qwen
+      parameterSize: 35B
+      quantizationLevel: GGUF
+      contextLength: 32768
+      capabilities:
+        - completion
+        - tools
+        - vision
+        - thinking
+
+  # ---------------------------------------------------------------------------
+  # Ternary-Bonsai-2.5-27B (delegates to ~/bonsai/scripts/bonsai)
+  # ---------------------------------------------------------------------------
+  bonsai:
+    name: "Ternary-Bonsai-2.5-27B (Daily 16K)"
+    description: "16K ctx | pq2_0m KV | 63/65 GPU (~16-19 tok/s)"
+    aliases:
+      - "bonsai:latest"
+      - "bonsai:daily"
+    cmd: /home/anon/bonsai/scripts/bonsai daily --port ${PORT}
+    useModelName: bonsai
+    capabilities:
+      in: [text]
+      out: [text]
+      tools: true
+      context: 16384
+    metadata:
+      architecture: qwen3
+      family: bonsai
+      parameterSize: 27B
+      quantizationLevel: PTQ1_0
+      contextLength: 16384
+      capabilities:
+        - completion
+        - tools
+        - thinking
+
+  "bonsai:long":
+    name: "Ternary-Bonsai-2.5-27B (Long 32K)"
+    description: "32K ctx | pq2_0m KV | 61/65 GPU (~13-14 tok/s)"
+    cmd: /home/anon/bonsai/scripts/bonsai long --port ${PORT}
+    useModelName: bonsai
+    capabilities:
+      in: [text]
+      out: [text]
+      tools: true
+      context: 32768
+    metadata:
+      architecture: qwen3
+      family: bonsai
+      parameterSize: 27B
+      quantizationLevel: PTQ1_0
+      contextLength: 32768
+      capabilities:
+        - completion
+        - tools
+        - thinking
+
+  "bonsai:vision":
+    name: "Ternary-Bonsai-2.5-27B (Daily 16K + Vision)"
+    description: "16K ctx | CPU Q8_0 mmproj (0 extra VRAM)"
+    cmd: /home/anon/bonsai/scripts/bonsai daily --vision --port ${PORT}
+    useModelName: bonsai
+    capabilities:
+      in: [text, image]
+      out: [text]
+      tools: true
+      context: 16384
+    metadata:
+      architecture: qwen3
+      family: bonsai
+      parameterSize: 27B
+      quantizationLevel: PTQ1_0
+      contextLength: 16384
+      capabilities:
+        - completion
+        - tools
+        - vision
+        - thinking
