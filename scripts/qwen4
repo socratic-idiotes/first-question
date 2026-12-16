@@ -27,6 +27,8 @@ VISION=0
 NO_THINK=0
 NO_MTP=0
 NO_HC_CLAMP=0
+NO_RELEASE_GATE=0
+RELEASE_PROXY="$BONSAI_HOME/tools/qwen4_release_proxy.py"
 DRY_RUN=0
 EXTRA_ARGS=()
 HARNESS_ARGS=()
@@ -55,7 +57,8 @@ Options:
   --vision         Enable image input (runs BF16 vision encoder on CPU = 0 extra VRAM)
   --no-think       Skip internal step-by-step thinking for faster direct replies
   --no-mtp         Disable MTP speculative decoding (slightly more VRAM headroom)
-  --no-hc-clamp    Disable native GPU 4-stream HC spiral clamp (on by default when config exists)
+  --no-hc-clamp      Disable native GPU 4-stream HC spiral clamp (on by default when config exists)
+  --no-release-gate  Disable readiness-gated </think> proxy (on by default in thinking server modes)
   --port PORT      Server port (default: 8080)
   --lan            Listen on 0.0.0.0 so other devices on your Wi-Fi/LAN can connect
   --dry-run        Print the exact command without starting it
@@ -96,7 +99,8 @@ while [[ $# -gt 0 ]]; do
     --vision)   VISION=1; shift ;;
     --no-think)    NO_THINK=1; shift ;;
     --no-mtp)      NO_MTP=1; shift ;;
-    --no-hc-clamp) NO_HC_CLAMP=1; shift ;;
+    --no-hc-clamp)     NO_HC_CLAMP=1; shift ;;
+    --no-release-gate) NO_RELEASE_GATE=1; shift ;;
     --port)
       [[ $# -ge 2 ]] || { echo "Error: --port requires a number" >&2; exit 1; }
       PORT="$2"; PORT_EXPLICIT=1; shift 2 ;;
@@ -229,6 +233,11 @@ else
   ENV_ARGS+=(-u QWEN4_HC_CLAMP)
 fi
 
+RELEASE_GATE_ACTIVE=0
+if [[ "$NO_RELEASE_GATE" -eq 0 && "$NO_THINK" -eq 0 && "$MODE" != "chat" && -f "$RELEASE_PROXY" ]]; then
+  RELEASE_GATE_ACTIVE=1
+fi
+
 if [[ -n "$HARNESS" ]]; then
   MODEL_ALIAS="qwen4"
   MODEL_DISPLAY="Qwen4-35B-A3B (local)"
@@ -243,10 +252,20 @@ if [[ -n "$HARNESS" ]]; then
 fi
 
 if [[ "$DRY_RUN" -eq 1 ]]; then
-  printf 'env -u LD_LIBRARY_PATH'
-  printf ' %q' "${ENV_ARGS[@]}"
-  printf ' %q' "${CMD[@]}"
-  printf '\n'
+  if [[ "$RELEASE_GATE_ACTIVE" -eq 1 ]]; then
+    BACKEND_PORT=$((PORT + 100))
+    echo "# Backend llama-server (127.0.0.1:${BACKEND_PORT}):"
+    printf 'env -u LD_LIBRARY_PATH'
+    printf ' %q' "${ENV_ARGS[@]}"
+    printf ' %q' "${CMD[@]}" | sed "s/--port $PORT/--port $BACKEND_PORT/; s/--host $HOST/--host 127.0.0.1/"
+    printf '\n# Frontend readiness-release proxy (%s:%s -> 127.0.0.1:%s):\n' "$HOST" "$PORT" "$BACKEND_PORT"
+    printf '/usr/bin/python3 %q --upstream http://127.0.0.1:%s --host %q --port %s\n' "$RELEASE_PROXY" "$BACKEND_PORT" "$HOST" "$PORT"
+  else
+    printf 'env -u LD_LIBRARY_PATH'
+    printf ' %q' "${ENV_ARGS[@]}"
+    printf ' %q' "${CMD[@]}"
+    printf '\n'
+  fi
   exit 0
 fi
 
@@ -265,11 +284,57 @@ if [[ -n "$HC_CLAMP_PATH" ]]; then
 else
   echo "  HC Clamp: OFF"
 fi
+if [[ "$RELEASE_GATE_ACTIVE" -eq 1 ]]; then
+  echo "  Release : ON (readiness-gated </think> proxy; tools/vision passthrough)"
+elif [[ "$MODE" != "chat" ]]; then
+  echo "  Release : OFF"
+fi
 if [[ "$MODE" != "chat" ]]; then
   echo "  Web UI : http://${HOST}:${PORT}"
   echo "  API    : http://${HOST}:${PORT}/v1  (model: qwen4)"
   echo "  Stop   : Press Ctrl+C"
 fi
 echo "================================================================"
+
+if [[ "$RELEASE_GATE_ACTIVE" -eq 1 ]]; then
+  BACKEND_PORT=$((PORT + 100))
+  BACKEND_CMD=("${CMD[@]}")
+  for i in "${!BACKEND_CMD[@]}"; do
+    if [[ "${BACKEND_CMD[$i]}" == "--port" && $((i + 1)) -lt ${#BACKEND_CMD[@]} ]]; then
+      BACKEND_CMD[$((i + 1))]="$BACKEND_PORT"
+    elif [[ "${BACKEND_CMD[$i]}" == "--host" && $((i + 1)) -lt ${#BACKEND_CMD[@]} ]]; then
+      BACKEND_CMD[$((i + 1))]="127.0.0.1"
+    fi
+  done
+  BACKEND_LOG="/tmp/qwen4-backend-${BACKEND_PORT}.log"
+  env -u LD_LIBRARY_PATH "${ENV_ARGS[@]}" "${BACKEND_CMD[@]}" > "$BACKEND_LOG" 2>&1 &
+  BACKEND_PID=$!
+  _q4_cleanup() {
+    if kill -0 "$BACKEND_PID" 2>/dev/null; then
+      kill "$BACKEND_PID" 2>/dev/null || true
+      wait "$BACKEND_PID" 2>/dev/null || true
+    fi
+  }
+  trap _q4_cleanup EXIT INT TERM
+  READY=0
+  for _ in $(seq 1 120); do
+    if ! kill -0 "$BACKEND_PID" 2>/dev/null; then
+      echo "Error: backend llama-server exited early. Tail of $BACKEND_LOG:" >&2
+      tail -n 20 "$BACKEND_LOG" >&2
+      exit 1
+    fi
+    if curl -sf --max-time 1 "http://127.0.0.1:${BACKEND_PORT}/health" 2>/dev/null | grep -q '"ok"'; then
+      READY=1
+      break
+    fi
+    sleep 0.5
+  done
+  if [[ "$READY" -ne 1 ]]; then
+    echo "Error: backend llama-server timed out on :${BACKEND_PORT}" >&2
+    exit 1
+  fi
+  /usr/bin/python3 "$RELEASE_PROXY" --upstream "http://127.0.0.1:${BACKEND_PORT}" --host "$HOST" --port "$PORT"
+  exit $?
+fi
 
 exec env -u LD_LIBRARY_PATH "${ENV_ARGS[@]}" "${CMD[@]}"

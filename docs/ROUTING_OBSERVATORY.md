@@ -101,7 +101,9 @@ We ran unmodified `BASE` once per trial (`HC clamp OFF`), recorded exact per-tok
 | **`LOGIT_KNOCK_GATE`** (pure logit) | 10/30 (33.3%) | 5/15 | 5/15 | 3 | 17 | 848.9 (654.7) | `+3.3 pp` (`+1/-0`, $p=0.675$) |
 | **`STRICT_KNOCK_GATE`** (pure logit) | 10/30 (33.3%) | 5/15 | 5/15 | 3 | 18 | 849.7 (660.9) | `+3.3 pp` (`+1/-0`, $p=0.675$) |
 | **`BLIND_650_CTRL`** (fixed-cap ctrl) | **13/30 (43.3%)** | 8/15 | 5/15 | 3 | 5 | 814.7 (553.2) | `+13.3 pp` (`+4/-0`, $p=0.057$) |
-| **`READINESS_GATE`** (combined) | **14/30 (46.7%)** | 8/15 | 6/15 | 4 | 3 | 806.5 (535.4) | **`+16.7 pp` (`+5/-0`, $p=0.011$)** |
+| **`READINESS_GATE`** (combined) | **14/30 (46.7%)** | 8/15 | 6/15 | 4 | 3 | 806.5 (535.4) | **`+16.7 pp` (`+5/-0`, $p_{\text{mcn}}=0.0625$, $p_{\text{boot}}=0.011$)** |
+
+*(Statistical honesty note: exact two-sided McNemar on `+5/-0` discordant pairs is **`p = 0.0625`** [one-sided `0.031`], making this promising/suggestive at `N=30` rather than definitive; `p_boot = 0.011` is anti-conservative under zero regressions across 10 task clusters. Likewise, `0 added bait` reflects the exact counterfactual attribution of dropping the regex trigger `post_concl_recheck`.)*
 
 ### Control-Hardened Verdict
 1. **Latency of Timidity:** **13 of 18 (72.2%) failed `BASE` clips already held the computed right answer inside `<think>`** (often 300–900 tokens before dying on the token limit).
@@ -137,7 +139,8 @@ Before wiring anything into downstream memory tooling, we froze the exact method
 
 ### What That Honest Null Saved — and What It Unlocked
 1. **Killed a pilot mirage in an afternoon:** Turn-averaged Track B expert histograms do **not** detect stance shifts (`-0.208, p = 0.507`; disagreement `z_TRACK_B − z_NOMIC` $r = -0.081, p = 0.31$). Deep stance flips stay anchored in the same semantic neighborhood and are washed out by whole-turn averaging.
-2. **Unlocked a concrete downstream win in [`bud-rag`](https://github.com/socratic-idiotes/bud-rag):** Benchmarking rolling context windows on the exact same 158 blind topic-shift labels revealed that `nomic-embed-text` **context-2 rolling cosine distance** $d(t) = 1 - \cos(e_t, \overline{e}_{t-2:t-1})$ hits **ROC-AUC = `0.845`** on real conversational topic boundaries (beating `ctx1=0.825`, `ctx3=0.806`, and `Qwen4-Hidden=0.656`, plus `Recall@1 = 77.6%` / `MRR = 0.845` on retrieval) — shipped with unit tests as `bud/stages/segment.py`.
+2. **Unlocked a concrete downstream win in [`bud-rag`](https://github.com/socratic-idiotes/bud-rag):** Benchmarking rolling context windows on the exact same 158 blind topic-shift labels revealed that `nomic-embed-text` **context-2 rolling cosine distance** $d(t) = 1 - \cos(e_t, \overline{e}_{t-2:t-1})$ hits **ROC-AUC = `0.845`** and **24-fold LOCO out-of-sample `F1 = 0.581`** (`threshold = 0.38` selected in 24/24 folds; note `ctx2` vs `ctx1` `+0.020` AUC is inside noise at `p = 0.13`, and beating non-contrastive Qwen4 mean hidden states `0.656` is an architectural sanity check) — shipped with unit tests as `bud/stages/segment.py`.
+3. **Methodological readout finding (exploratory, [`chop_test_qwen_hypotheses.py`](../tools/fq/chop_test_qwen_hypotheses.py)):** Switching from quantized top-8 routing (`moe_topk.i32`) to **continuous centered 256-d router logits (`moe_logits.f16`)** on repeated deictic anchors recovered subtle whitened stance correlation (`r = +0.204, p = 0.011`, pure-deixis `AUC = 0.619` after dropping `not/but/i/you/we`) — too small for a standalone sensor (`R² ≈ 4%`, Topic AUC still higher at `0.67–0.69`, and anchor-count subsampling needed on any fresh batch), but banking a real readout lesson: *continuous router logits retain angular information destroyed by top-k quantization*.
 
 ![Pre-Registered 24-Conversation Replication](../results/routing-observatory/figures/panel_prereg_replication_24.png)
 

@@ -4,7 +4,8 @@
 Empirically validated on 10 strictly held-out CHIMERA reasoning & wrong-lead tasks
 (30 paired counterfactual trials, HC clamp OFF):
   - Zero-regex gate (strong_knock + 2_knocks + adaptive soft landing floor):
-      BASE 9/30 (30.0%, 19 clips) -> 14/30 (46.7%, +5/-0 broken, p=0.011, 3 clips, 0 added bait).
+      BASE 9/30 (30.0%, 19 clips) -> 14/30 (46.7%, +5/-0 broken, exact McNemar p=0.0625, cluster-boot p=0.011, 3 clips, 0 added bait).
+  - Tool-calling (`tools`/`functions`), multimodal vision, and non-chat endpoints pass through transparently (including live SSE).
 
 Usage:
   python3 qwen4_release_proxy.py --upstream http://127.0.0.1:8080 --port 8081
@@ -18,6 +19,7 @@ import argparse
 import http.server
 import json
 import math
+import os
 import socketserver
 import time
 import urllib.error
@@ -280,21 +282,36 @@ def make_handler(cfg: ReleaseConfig):
         def log_message(self, fmt, *args):
             print(f"[qwen4-release] {self.address_string()} - {fmt % args}", flush=True)
 
-        def _passthrough(self, method: str):
-            length = int(self.headers.get("Content-Length", "0"))
-            raw = self.rfile.read(length) if length > 0 else None
+        def _passthrough(self, method: str, raw: bytes | None = None):
+            if raw is None:
+                length = int(self.headers.get("Content-Length", "0"))
+                raw = self.rfile.read(length) if length > 0 else None
             hdrs = {}
-            if "Content-Type" in self.headers:
-                hdrs["Content-Type"] = self.headers["Content-Type"]
+            for hk in ("Content-Type", "Accept", "Accept-Encoding", "Authorization"):
+                if hk in self.headers:
+                    hdrs[hk] = self.headers[hk]
             req = urllib.request.Request(f"{cfg.upstream}{self.path}", data=raw, headers=hdrs, method=method)
             try:
-                with urllib.request.urlopen(req, timeout=120) as r:
-                    data = r.read()
+                with urllib.request.urlopen(req, timeout=300) as r:
+                    ctype = r.headers.get("Content-Type", "application/json")
                     self.send_response(r.status)
-                    self.send_header("Content-Type", r.headers.get("Content-Type", "application/json"))
-                    self.send_header("Content-Length", str(len(data)))
-                    self.end_headers()
-                    self.wfile.write(data)
+                    self.send_header("Content-Type", ctype)
+                    cenc = r.headers.get("Content-Encoding")
+                    if cenc:
+                        self.send_header("Content-Encoding", cenc)
+                    if "text/event-stream" in ctype:
+                        self.send_header("Cache-Control", "no-cache")
+                        self.send_header("Connection", "close")
+                        self.end_headers()
+                        for line in r:
+                            self.wfile.write(line)
+                            self.wfile.flush()
+                        self.close_connection = True
+                    else:
+                        data = r.read()
+                        self.send_header("Content-Length", str(len(data)))
+                        self.end_headers()
+                        self.wfile.write(data)
             except urllib.error.HTTPError as e:
                 data = e.read()
                 self.send_response(e.code)
@@ -302,6 +319,9 @@ def make_handler(cfg: ReleaseConfig):
                 self.send_header("Content-Length", str(len(data)))
                 self.end_headers()
                 self.wfile.write(data)
+
+        def do_OPTIONS(self):
+            self._passthrough("OPTIONS")
 
         def do_GET(self):
             self._passthrough("GET")
@@ -312,7 +332,16 @@ def make_handler(cfg: ReleaseConfig):
                 return
 
             length = int(self.headers.get("Content-Length", "0"))
-            body = json.loads(self.rfile.read(length).decode("utf-8"))
+            raw_body = self.rfile.read(length)
+            body = json.loads(raw_body.decode("utf-8"))
+
+            # Safe transparent passthrough for tool-calling, multimodal vision, or explicitly disabled requests
+            has_tools = bool(body.get("tools") or body.get("functions"))
+            has_multimodal = any(isinstance(m.get("content"), list) for m in (body.get("messages") or []))
+            if has_tools or has_multimodal or (body.get("release_gate") is False):
+                self._passthrough("POST", raw=raw_body)
+                return
+
             cid = f"chatcmpl-{uuid.uuid4().hex[:16]}"
             created = int(time.time())
             model = body.get("model") or "qwen4"
@@ -394,7 +423,7 @@ def main():
     ap.add_argument("--port", type=int, default=8081)
     ap.add_argument("--strong-knock-p", type=float, default=0.15)
     ap.add_argument("--soft-knock-p", type=float, default=0.03)
-    ap.add_argument("--soft-floor-tok", type=int, default=650)
+    ap.add_argument("--soft-floor-tok", type=int, default=int(os.environ.get("QWEN4_RELEASE_FLOOR", "650")))
     ap.add_argument("--soft-floor-frac", type=float, default=0.72)
     args = ap.parse_args()
 

@@ -136,6 +136,12 @@ PYEOF
   if [[ "${DRY_RUN:-0}" -eq 1 ]]; then
     if [[ "$reuse_server" -eq 1 ]]; then
       echo "# Server: REUSE running $alias_id at $base_url"
+    elif [[ "${RELEASE_GATE_ACTIVE:-0}" -eq 1 && -f "${RELEASE_PROXY:-}" ]]; then
+      local dry_backend=$((PORT + 100))
+      printf '# Backend: env -u LD_LIBRARY_PATH'
+      for kv in "${SERVER_ENV[@]:-}"; do [[ -n "$kv" ]] && printf ' %s' "$kv"; done
+      printf ' %q' "${CMD[@]}" | sed "s/--port $PORT/--port $dry_backend/; s/--host [^ ]*/--host 127.0.0.1/"
+      printf '\n# Proxy  : /usr/bin/python3 %q --upstream http://127.0.0.1:%s --host 127.0.0.1 --port %s\n' "$RELEASE_PROXY" "$dry_backend" "$PORT"
     else
       printf '# Server: env -u LD_LIBRARY_PATH'
       for kv in "${SERVER_ENV[@]:-}"; do [[ -n "$kv" ]] && printf ' %s' "$kv"; done
@@ -155,11 +161,18 @@ PYEOF
   fi
 
   _LH_SERVER_PID=""
+  _LH_PROXY_PID=""
   _LH_ALIAS_ID="$alias_id"
   _LH_TMP_AGENT_DIR=""
   local server_log="/tmp/${alias_id}-launch-${PORT}.log"
+  local proxy_log="/tmp/${alias_id}-release-proxy-${PORT}.log"
 
   _lh_cleanup() {
+    if [[ -n "${_LH_PROXY_PID:-}" ]] && kill -0 "$_LH_PROXY_PID" 2>/dev/null; then
+      kill "$_LH_PROXY_PID" 2>/dev/null || true
+      wait "$_LH_PROXY_PID" 2>/dev/null || true
+      _LH_PROXY_PID=""
+    fi
     if [[ -n "${_LH_SERVER_PID:-}" ]] && kill -0 "$_LH_SERVER_PID" 2>/dev/null; then
       echo ""
       echo "Stopping local ${_LH_ALIAS_ID:-model} server (PID $_LH_SERVER_PID)..."
@@ -181,10 +194,25 @@ PYEOF
     echo "  Server : Reusing running '$alias_id' at $base_url"
     echo "================================================================"
   else
+    local backend_port="$PORT"
+    if [[ "${RELEASE_GATE_ACTIVE:-0}" -eq 1 && -f "${RELEASE_PROXY:-}" ]]; then
+      backend_port=$((PORT + 100))
+      for i in "${!CMD[@]}"; do
+        if [[ "${CMD[$i]}" == "--port" && $((i + 1)) -lt ${#CMD[@]} ]]; then
+          CMD[$((i + 1))]="$backend_port"
+        elif [[ "${CMD[$i]}" == "--host" && $((i + 1)) -lt ${#CMD[@]} ]]; then
+          CMD[$((i + 1))]="127.0.0.1"
+        fi
+      done
+    fi
     echo "================================================================"
     echo "  $display_name  ->  $harness"
     echo "  Preset : $DESC"
-    echo "  Server : Starting at $base_url (log: $server_log)"
+    if [[ "${RELEASE_GATE_ACTIVE:-0}" -eq 1 && -f "${RELEASE_PROXY:-}" ]]; then
+      echo "  Server : Starting at $base_url via readiness-release proxy (backend :${backend_port})"
+    else
+      echo "  Server : Starting at $base_url (log: $server_log)"
+    fi
     echo "================================================================"
     env -u LD_LIBRARY_PATH ${SERVER_ENV[@]+"${SERVER_ENV[@]}"} "${CMD[@]}" > "$server_log" 2>&1 &
     _LH_SERVER_PID=$!
@@ -196,16 +224,38 @@ PYEOF
         tail -n 25 "$server_log" >&2
         exit 1
       fi
-      if curl -sf --max-time 1 "http://127.0.0.1:${PORT}/health" 2>/dev/null | grep -q '"ok"'; then
+      if curl -sf --max-time 1 "http://127.0.0.1:${backend_port}/health" 2>/dev/null | grep -q '"ok"'; then
         ready=1
         break
       fi
       sleep 0.5
     done
     if [[ "$ready" -ne 1 ]]; then
-      echo "Error: Timed out waiting for $alias_id server on port $PORT." >&2
+      echo "Error: Timed out waiting for $alias_id server on port $backend_port." >&2
       tail -n 25 "$server_log" >&2
       exit 1
+    fi
+    if [[ "${RELEASE_GATE_ACTIVE:-0}" -eq 1 && -f "${RELEASE_PROXY:-}" ]]; then
+      /usr/bin/python3 "$RELEASE_PROXY" --upstream "http://127.0.0.1:${backend_port}" --host "127.0.0.1" --port "$PORT" > "$proxy_log" 2>&1 &
+      _LH_PROXY_PID=$!
+      local proxy_ready=0
+      for _ in $(seq 1 20); do
+        if ! kill -0 "$_LH_PROXY_PID" 2>/dev/null; then
+          echo "Error: release proxy exited before becoming ready. Last log lines:" >&2
+          tail -n 20 "$proxy_log" >&2
+          exit 1
+        fi
+        if curl -sf --max-time 1 "http://127.0.0.1:${PORT}/health" 2>/dev/null | grep -q '"ok"'; then
+          proxy_ready=1
+          break
+        fi
+        sleep 0.2
+      done
+      if [[ "$proxy_ready" -ne 1 ]]; then
+        echo "Error: Timed out waiting for release proxy on port $PORT." >&2
+        tail -n 20 "$proxy_log" >&2
+        exit 1
+      fi
     fi
     echo "Server ready — launching $harness (global config files untouched)..."
   fi
