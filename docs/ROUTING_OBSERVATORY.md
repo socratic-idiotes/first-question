@@ -110,4 +110,35 @@ We ran unmodified `BASE` once per trial (`HC clamp OFF`), recorded exact per-tok
 
 ![Readiness-Gated Release Three-Tone Lens](../results/routing-observatory/figures/panel_readiness_release.png)
 
-*Scripts:* [`analyze_think_readiness.py`](../tools/fq/analyze_think_readiness.py), [`readiness_release_eval.py`](../tools/fq/readiness_release_eval.py), [`readiness_release_autopsy.py`](../tools/fq/readiness_release_autopsy.py) · *Summaries:* [`live_release_results.json`](../results/routing-observatory/summaries/live_release_results.json), [`release_autopsy.json`](../results/routing-observatory/summaries/release_autopsy.json)
+### Shipped Live Tool: `tools/qwen4_release_proxy.py`
+The zero-regex readiness gate (`strong_knock` + `2_knocks` + adaptive soft landing floor) is shipped as a standalone, zero-dependency OpenAI-compatible proxy ([`tools/qwen4_release_proxy.py`](../tools/qwen4_release_proxy.py)):
+```bash
+python3 tools/qwen4_release_proxy.py --upstream http://127.0.0.1:8080 --port 8081
+# Point any OpenAI client (OpenCode, Pi, curl) at http://127.0.0.1:8081/v1
+```
+Supports both streaming (`stream=True`) and non-streaming (`stream=False`) `/v1/chat/completions`, native `/apply-template` + `/tokenize(parse_special=True)`, KV-cached integer token-ID continuation on gate fire, and `x_release_gate` telemetry. Verified 4/4 end-to-end against live `llama-server` ([`test_qwen4_release_live.py`](../tools/fq/test_qwen4_release_live.py)), including live `gate_fired=True` SSE continuation.
+
+*Scripts:* [`analyze_think_readiness.py`](../tools/fq/analyze_think_readiness.py), [`readiness_release_eval.py`](../tools/fq/readiness_release_eval.py), [`readiness_release_autopsy.py`](../tools/fq/readiness_release_autopsy.py), [`qwen4_release_proxy.py`](../tools/qwen4_release_proxy.py) · *Summaries:* [`live_release_results.json`](../results/routing-observatory/summaries/live_release_results.json), [`release_autopsy.json`](../results/routing-observatory/summaries/release_autopsy.json)
+
+---
+
+## 6. Pre-Registered Null Replication & Pivot (`Operation: Bob & Bob`, $N = 24$ Unseen Conversations)
+
+An $N=5$ conversation pilot (`24` blind windows) initially suggested that Track B (`P3`) routing jumps might preferentially detect conversational *stance shifts* (concessions, reframings, strategy reversals) while `nomic-embed-text` tracked *topic shifts* (pilot 2×2 main effect: `1.79 vs 0.96`, $p = 0.025$).
+
+Before wiring anything into downstream memory tooling, we froze the exact methodology and pre-registered hard pass marks ([`PREREGISTRATION_BOB_AND_BOB.md`](PREREGISTRATION_BOB_AND_BOB.md)) across **24 strictly unseen conversations** (`272` role-controlled transitions, `158` unique deduplicated blind windows, **2 independent blind evaluators** on independent random shuffles, IRR: Stance $r = 0.837$, Topic $r = 0.935$, $\kappa = 0.741$), pitting `TRACK_B` against **exact 8,192-d mean-pooled Qwen4 hidden states** (`llama-server --embeddings --pooling mean`), `nomic-embed-text`, and 40-layer contextual `hc_summary`:
+
+| Detector (`24/24` filled) | Primary $\Delta$ Stance (`High − Low`, 95% CI) | $p_{\text{2-sided}}$ | $\Delta$ Topic ($p_{\text{2-sided}}$) | Pre-Reg Result |
+|---|---:|---:|---:|---|
+| **`TRACK_B`** *(P3 Routing)* | `-0.208` `[-0.75, +0.33]` | `0.507` | `+0.083` (`0.811`) | **FAIL (Null)** |
+| **`QWEN4_HIDDEN`** *(8,192-d Mean)* | `-0.250` `[-0.73, +0.23]` | `0.371` | **`+0.792`** (**`0.0024`**) | **Topic win** |
+| **`NOMIC`** *(768-d Surface)* | `-0.354` `[-0.83, +0.13]` | `0.188` | `+0.250` (`0.341`) | Null |
+| **`QWEN4_HC_CTX`** *(40L Ctx)* | `+0.021` `[-0.54, +0.58]` | `1.000` | `+0.375` (`0.157`) | Null |
+
+### What That Honest Null Saved — and What It Unlocked
+1. **Killed a pilot mirage in an afternoon:** Turn-averaged Track B expert histograms do **not** detect stance shifts (`-0.208, p = 0.507`; disagreement `z_TRACK_B − z_NOMIC` $r = -0.081, p = 0.31$). Deep stance flips stay anchored in the same semantic neighborhood and are washed out by whole-turn averaging.
+2. **Unlocked a concrete downstream win in [`bud-rag`](https://github.com/socratic-idiotes/bud-rag):** Benchmarking rolling context windows on the exact same 158 blind topic-shift labels revealed that `nomic-embed-text` **context-2 rolling cosine distance** $d(t) = 1 - \cos(e_t, \overline{e}_{t-2:t-1})$ hits **ROC-AUC = `0.845`** on real conversational topic boundaries (beating `ctx1=0.825`, `ctx3=0.806`, and `Qwen4-Hidden=0.656`, plus `Recall@1 = 77.6%` / `MRR = 0.845` on retrieval) — shipped with unit tests as `bud/stages/segment.py`.
+
+![Pre-Registered 24-Conversation Replication](../results/routing-observatory/figures/panel_prereg_replication_24.png)
+
+*Pre-registration:* [`PREREGISTRATION_BOB_AND_BOB.md`](PREREGISTRATION_BOB_AND_BOB.md) · *Summary:* [`prereg_replication_24_summary.json`](../results/routing-observatory/summaries/prereg_replication_24_summary.json)
