@@ -20,16 +20,29 @@ Long-context `ultra` sessions kept producing hesitation spirals (`"hmm — wait 
 
 The source changes apply cleanly to `llama.cpp` @ `a274a39` (tag `b12992`): see [`patches/hc-clamp.patch`](patches/hc-clamp.patch) (9 files, +421/−15).
 
+## Act II: Routing Observatory, Causal Interventions & Readiness Release (Dec 2026)
+
+Building on the same 6 GB VRAM stack (`qwen4exp`, 40 layers × 256 experts, top-8 routing, 4-beat `3×SSM + 1×Full-Attn`), we mapped bidirectional cross-layer expert routing across all 1,560 ordered layer pairs through four progressive control passes (Raw → Conditioned → Residual → Source/Target Fixed Effects), tested sparse cross-domain reconstruction (**Operation: Keyhole**), ran causal layer interventions (**L19 vs. L23**), and tested **Readiness-Gated `</think>` Release** via exact counterfactual prefix-branching on 10 strictly held-out tasks (5 Frontier + 5 Planted-Wrong-Lead Antidotes × 3 seeds):
+
+- **Two-Track Architecture & Causal Sawtooth:** Track A (`P2: SSM-3`, `L14/L18/L26`) carries high-diversity, domain-stable lexical routing (`L18 ↔ L26` survives all Pass 4 controls and unseen Domain C); Track B (`P3: Full-Attn`, `L15/L19/L23/L27`) is domain-sensitive. Scrambling `L19` disrupts matched downstream routing significantly harder than `L23` (`0.732 vs 0.811`, `p = 0.0`) while `L22/L26` jump out of the blast (`L18 → L26 ΔS = −0.0014`).
+- **Operation: Keyhole (Unseen Domain C):** `P2_ONLY` keyholes (`K=6..10` × 3 turns) hit **96th–100th percentile** vs. 200 random subsets (`R² = 0.64–0.77`), cutting **~97% of instrumentation + analysis overhead (`42.3×` offline speedup)** while forward compute FLOPs stay 100%.
+- **Begin at the End & Readiness-Gated Release:** Internal routing predicts unseen prose sentence endings 1–3 words early (`AUC = 0.887`; content-word-only `0.831` vs `0.576` surface baseline). On live held-out reasoning tasks, **13/18 failed `BASE` clips already held the right answer inside `<think>`** while **15/18 kept `max P('</think>') < 0.015`**. Exact counterfactual branching lifted pass rate from **`30.0% → 46.7%` (`+5/−0`, `p = 0.011`)** — with full control attribution (`BLIND_650_CTRL = 43.3%`, `+4/−0`, and pure logit-knock adding the extra `+1` with zero added wrong-lead bait).
+
+Full writeup, controls, failures, and 10 figures: [`docs/ROUTING_OBSERVATORY.md`](docs/ROUTING_OBSERVATORY.md).
+
 ## Layout
 
 ```
-PROVENANCE.md            the full record — hardware fingerprint, build config, benchmarks, gotchas
-GUIDE.md                 plain-English daily guide — presets, router, troubleshooting
-docs/LINEAGE.md          the transition note: claude-at-work → Socratic-Idiot, dated and signed
-scripts/                 launchers + benchmark suite (bonsai, qwen4, build_custom.sh, bench_server.py, ...)
-tools/                   HC probe/steer/placebo/export tooling + analysis scripts
-config/                  qwen4_hc_clamp.bin (QWEN4_HC_CLAMP v1, sha256 5888a6fe...) + llama-swappo.yaml
-patches/                 hc-clamp.patch — the native GPU integration, as a diff against upstream
+PROVENANCE.md                the full Act I record — hardware fingerprint, build config, benchmarks, gotchas
+GUIDE.md                     plain-English daily guide — presets, router, troubleshooting
+docs/LINEAGE.md              the transition note: claude-at-work → Socratic-Idiot, dated and signed
+docs/ROUTING_OBSERVATORY.md  Act II — 4-pass routing matrices, Keyhole, L19/L23 interventions, readiness release
+scripts/                     launchers + benchmark suite (bonsai, qwen4, build_custom.sh, bench_server.py, ...)
+tools/                       HC probe/steer/placebo/export tooling + analysis scripts
+tools/fq/                    Act II routing observatory, causal intervention, and counterfactual release scripts
+results/routing-observatory/ 10 rendered figures + 8 machine-readable summary JSONs (no private transcripts/models)
+config/                      qwen4_hc_clamp.bin (QWEN4_HC_CLAMP v1, sha256 5888a6fe...) + llama-swappo.yaml
+patches/                     hc-clamp.patch — the native GPU integration, as a diff against upstream
 ```
 
 Not included (too large / private): the GGUF model files (obtainable from Hugging Face — `prism-ml/Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf` and the Qwen4-35B-A3B release), compiled binaries (rebuild via `scripts/build_custom.sh`), and the session-capture databases that fed the spiral analysis.

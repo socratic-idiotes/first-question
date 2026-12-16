@@ -1,0 +1,1510 @@
+{
+  "protocol": "scaffold_transfer_v1",
+  "elapsed_s": 112.45,
+  "regime1_sparse_pairs": {
+    "A_to_B_iq2": {
+      "src": "AA_iq2",
+      "tgt": "AB_iq2",
+      "by_frac": {
+        "5pct": {
+          "M0_marg_only": {
+            "r2_mean": -0.3484,
+            "r2_ci95": [
+              -0.627,
+              -0.1527
+            ],
+            "r_mean": 0.1264
+          },
+          "M1_struct_plus_marg": {
+            "r2_mean": 0.203,
+            "r2_ci95": [
+              0.0824,
+              0.3362
+            ],
+            "r_mean": 0.5471
+          },
+          "M2_scaffold_unit_plus_marg": {
+            "r2_mean": 0.6678,
+            "r2_ci95": [
+              0.586,
+              0.7354
+            ],
+            "r_mean": 0.8229
+          },
+          "M3_scaffold_scaled_plus_marg": {
+            "r2_mean": 0.7078,
+            "r2_ci95": [
+              0.6356,
+              0.7539
+            ],
+            "r_mean": 0.8488
+          },
+          "M4_decomp_struct_pair_marg": {
+            "r2_mean": 0.7029,
+            "r2_ci95": [
+              0.6317,
+              0.7551
+            ],
+            "r_mean": 0.8461
+          }
+        },
+        "10pct": {
+          "M0_marg_only": {
+            "r2_mean": -0.2681,
+            "r2_ci95": [
+              -0.4649,
+              -0.0881
+            ],
+            "r_mean": 0.1911
+          },
+          "M1_struct_plus_marg": {
+            "r2_mean": 0.279,
+            "r2_ci95": [
+              0.1314,
+              0.3796
+            ],
+            "r_mean": 0.5924
+          },
+          "M2_scaffold_unit_plus_marg": {
+            "r2_mean": 0.7251,
+            "r2_ci95": [
+              0.6878,
+              0.7733
+            ],
+            "r_mean": 0.8559
+          },
+          "M3_scaffold_scaled_plus_marg": {
+            "r2_mean": 0.7624,
+            "r2_ci95": [
+              0.723,
+              0.7936
+            ],
+            "r_mean": 0.877
+          },
+          "M4_decomp_struct_pair_marg": {
+            "r2_mean": 0.7605,
+            "r2_ci95": [
+              0.723,
+              0.7894
+            ],
+            "r_mean": 0.876
+          }
+        },
+        "15pct": {
+          "M0_marg_only": {
+            "r2_mean": -0.215,
+            "r2_ci95": [
+              -0.4172,
+              -0.0854
+            ],
+            "r_mean": 0.2256
+          },
+          "M1_struct_plus_marg": {
+            "r2_mean": 0.3218,
+            "r2_ci95": [
+              0.2339,
+              0.4072
+            ],
+            "r_mean": 0.6203
+          },
+          "M2_scaffold_unit_plus_marg": {
+            "r2_mean": 0.7457,
+            "r2_ci95": [
+              0.7186,
+              0.7812
+            ],
+            "r_mean": 0.8663
+          },
+          "M3_scaffold_scaled_plus_marg": {
+            "r2_mean": 0.7792,
+            "r2_ci95": [
+              0.7411,
+              0.8029
+            ],
+            "r_mean": 0.8869
+          },
+          "M4_decomp_struct_pair_marg": {
+            "r2_mean": 0.7786,
+            "r2_ci95": [
+              0.7427,
+              0.8027
+            ],
+            "r_mean": 0.8865
+          }
+        },
+        "20pct": {
+          "M0_marg_only": {
+            "r2_mean": -0.1082,
+            "r2_ci95": [
+              -0.261,
+              0.0056
+            ],
+            "r_mean": 0.2528
+          },
+          "M1_struct_plus_marg": {
+            "r2_mean": 0.3734,
+            "r2_ci95": [
+              0.2727,
+              0.4444
+            ],
+            "r_mean": 0.6428
+          },
+          "M2_scaffold_unit_plus_marg": {
+            "r2_mean": 0.7684,
+            "r2_ci95": [
+              0.7326,
+              0.7996
+            ],
+            "r_mean": 0.8805
+          },
+          "M3_scaffold_scaled_plus_marg": {
+            "r2_mean": 0.8003,
+            "r2_ci95": [
+              0.7737,
+              0.8226
+            ],
+            "r_mean": 0.8968
+          },
+          "M4_decomp_struct_pair_marg": {
+            "r2_mean": 0.7996,
+            "r2_ci95": [
+              0.7729,
+              0.8222
+            ],
+            "r_mean": 0.8965
+          }
+        },
+        "30pct": {
+          "M0_marg_only": {
+            "r2_mean": -0.0022,
+            "r2_ci95": [
+              -0.0945,
+              0.0645
+            ],
+            "r_mean": 0.2906
+          },
+          "M1_struct_plus_marg": {
+            "r2_mean": 0.437,
+            "r2_ci95": [
+              0.3708,
+              0.4767
+            ],
+            "r_mean": 0.674
+          },
+          "M2_scaffold_unit_plus_marg": {
+            "r2_mean": 0.7913,
+            "r2_ci95": [
+              0.7683,
+              0.8165
+            ],
+            "r_mean": 0.8951
+          },
+          "M3_scaffold_scaled_plus_marg": {
+            "r2_mean": 0.8199,
+            "r2_ci95": [
+              0.8046,
+              0.836
+            ],
+            "r_mean": 0.9067
+          },
+          "M4_decomp_struct_pair_marg": {
+            "r2_mean": 0.8197,
+            "r2_ci95": [
+              0.8034,
+              0.8363
+            ],
+            "r_mean": 0.9066
+          }
+        }
+      }
+    },
+    "A_to_B_q4": {
+      "src": "AA_q4",
+      "tgt": "AB_q4",
+      "by_frac": {
+        "5pct": {
+          "M0_marg_only": {
+            "r2_mean": -0.3848,
+            "r2_ci95": [
+              -0.7094,
+              -0.1716
+            ],
+            "r_mean": 0.1107
+          },
+          "M1_struct_plus_marg": {
+            "r2_mean": 0.1979,
+            "r2_ci95": [
+              0.0355,
+              0.3343
+            ],
+            "r_mean": 0.5507
+          },
+          "M2_scaffold_unit_plus_marg": {
+            "r2_mean": 0.6656,
+            "r2_ci95": [
+              0.5798,
+              0.7252
+            ],
+            "r_mean": 0.8218
+          },
+          "M3_scaffold_scaled_plus_marg": {
+            "r2_mean": 0.7094,
+            "r2_ci95": [
+              0.6482,
+              0.7497
+            ],
+            "r_mean": 0.8506
+          },
+          "M4_decomp_struct_pair_marg": {
+            "r2_mean": 0.7052,
+            "r2_ci95": [
+              0.6455,
+              0.748
+            ],
+            "r_mean": 0.8484
+          }
+        },
+        "10pct": {
+          "M0_marg_only": {
+            "r2_mean": -0.3047,
+            "r2_ci95": [
+              -0.5058,
+              -0.1219
+            ],
+            "r_mean": 0.1624
+          },
+          "M1_struct_plus_marg": {
+            "r2_mean": 0.2733,
+            "r2_ci95": [
+              0.1431,
+              0.3748
+            ],
+            "r_mean": 0.5892
+          },
+          "M2_scaffold_unit_plus_marg": {
+            "r2_mean": 0.7175,
+            "r2_ci95": [
+              0.6763,
+              0.771
+            ],
+            "r_mean": 0.8515
+          },
+          "M3_scaffold_scaled_plus_marg": {
+            "r2_mean": 0.7607,
+            "r2_ci95": [
+              0.715,
+              0.7954
+            ],
+            "r_mean": 0.8763
+          },
+          "M4_decomp_struct_pair_marg": {
+            "r2_mean": 0.7589,
+            "r2_ci95": [
+              0.7139,
+              0.7948
+            ],
+            "r_mean": 0.8753
+          }
+        },
+        "15pct": {
+          "M0_marg_only": {
+            "r2_mean": -0.252,
+            "r2_ci95": [
+              -0.4439,
+              -0.1175
+            ],
+            "r_mean": 0.1949
+          },
+          "M1_struct_plus_marg": {
+            "r2_mean": 0.3165,
+            "r2_ci95": [
+              0.2152,
+              0.3958
+            ],
+            "r_mean": 0.6163
+          },
+          "M2_scaffold_unit_plus_marg": {
+            "r2_mean": 0.739,
+            "r2_ci95": [
+              0.6982,
+              0.7722
+            ],
+            "r_mean": 0.8629
+          },
+          "M3_scaffold_scaled_plus_marg": {
+            "r2_mean": 0.7796,
+            "r2_ci95": [
+              0.7483,
+              0.8056
+            ],
+            "r_mean": 0.8871
+          },
+          "M4_decomp_struct_pair_marg": {
+            "r2_mean": 0.779,
+            "r2_ci95": [
+              0.7485,
+              0.8045
+            ],
+            "r_mean": 0.8868
+          }
+        },
+        "20pct": {
+          "M0_marg_only": {
+            "r2_mean": -0.1418,
+            "r2_ci95": [
+              -0.2948,
+              -0.0362
+            ],
+            "r_mean": 0.2205
+          },
+          "M1_struct_plus_marg": {
+            "r2_mean": 0.3678,
+            "r2_ci95": [
+              0.2627,
+              0.4417
+            ],
+            "r_mean": 0.6388
+          },
+          "M2_scaffold_unit_plus_marg": {
+            "r2_mean": 0.7613,
+            "r2_ci95": [
+              0.7211,
+              0.789
+            ],
+            "r_mean": 0.8773
+          },
+          "M3_scaffold_scaled_plus_marg": {
+            "r2_mean": 0.7994,
+            "r2_ci95": [
+              0.7727,
+              0.8215
+            ],
+            "r_mean": 0.8964
+          },
+          "M4_decomp_struct_pair_marg": {
+            "r2_mean": 0.799,
+            "r2_ci95": [
+              0.7702,
+              0.8223
+            ],
+            "r_mean": 0.8962
+          }
+        },
+        "30pct": {
+          "M0_marg_only": {
+            "r2_mean": -0.0333,
+            "r2_ci95": [
+              -0.1262,
+              0.0387
+            ],
+            "r_mean": 0.2548
+          },
+          "M1_struct_plus_marg": {
+            "r2_mean": 0.4314,
+            "r2_ci95": [
+              0.3617,
+              0.4718
+            ],
+            "r_mean": 0.6702
+          },
+          "M2_scaffold_unit_plus_marg": {
+            "r2_mean": 0.7849,
+            "r2_ci95": [
+              0.7635,
+              0.8094
+            ],
+            "r_mean": 0.893
+          },
+          "M3_scaffold_scaled_plus_marg": {
+            "r2_mean": 0.8195,
+            "r2_ci95": [
+              0.8065,
+              0.8351
+            ],
+            "r_mean": 0.9065
+          },
+          "M4_decomp_struct_pair_marg": {
+            "r2_mean": 0.8194,
+            "r2_ci95": [
+              0.8055,
+              0.8351
+            ],
+            "r_mean": 0.9064
+          }
+        }
+      }
+    },
+    "B_to_A_iq2": {
+      "src": "AB_iq2",
+      "tgt": "BA_iq2",
+      "by_frac": {
+        "5pct": {
+          "M0_marg_only": {
+            "r2_mean": -0.1788,
+            "r2_ci95": [
+              -0.3872,
+              -0.0737
+            ],
+            "r_mean": 0.2397
+          },
+          "M1_struct_plus_marg": {
+            "r2_mean": 0.4157,
+            "r2_ci95": [
+              0.2977,
+              0.4986
+            ],
+            "r_mean": 0.6777
+          },
+          "M2_scaffold_unit_plus_marg": {
+            "r2_mean": 0.6672,
+            "r2_ci95": [
+              0.6017,
+              0.7193
+            ],
+            "r_mean": 0.8213
+          },
+          "M3_scaffold_scaled_plus_marg": {
+            "r2_mean": 0.6754,
+            "r2_ci95": [
+              0.6283,
+              0.7321
+            ],
+            "r_mean": 0.8275
+          },
+          "M4_decomp_struct_pair_marg": {
+            "r2_mean": 0.7107,
+            "r2_ci95": [
+              0.6574,
+              0.7509
+            ],
+            "r_mean": 0.8486
+          }
+        },
+        "10pct": {
+          "M0_marg_only": {
+            "r2_mean": -0.0806,
+            "r2_ci95": [
+              -0.2247,
+              0.0406
+            ],
+            "r_mean": 0.3269
+          },
+          "M1_struct_plus_marg": {
+            "r2_mean": 0.5176,
+            "r2_ci95": [
+              0.4466,
+              0.5805
+            ],
+            "r_mean": 0.7375
+          },
+          "M2_scaffold_unit_plus_marg": {
+            "r2_mean": 0.7459,
+            "r2_ci95": [
+              0.7017,
+              0.781
+            ],
+            "r_mean": 0.866
+          },
+          "M3_scaffold_scaled_plus_marg": {
+            "r2_mean": 0.7529,
+            "r2_ci95": [
+              0.7179,
+              0.7882
+            ],
+            "r_mean": 0.8705
+          },
+          "M4_decomp_struct_pair_marg": {
+            "r2_mean": 0.7943,
+            "r2_ci95": [
+              0.7573,
+              0.8217
+            ],
+            "r_mean": 0.8937
+          }
+        },
+        "15pct": {
+          "M0_marg_only": {
+            "r2_mean": -0.0244,
+            "r2_ci95": [
+              -0.1993,
+              0.0901
+            ],
+            "r_mean": 0.3817
+          },
+          "M1_struct_plus_marg": {
+            "r2_mean": 0.5635,
+            "r2_ci95": [
+              0.4825,
+              0.6102
+            ],
+            "r_mean": 0.7669
+          },
+          "M2_scaffold_unit_plus_marg": {
+            "r2_mean": 0.7746,
+            "r2_ci95": [
+              0.7384,
+              0.7954
+            ],
+            "r_mean": 0.8817
+          },
+          "M3_scaffold_scaled_plus_marg": {
+            "r2_mean": 0.7825,
+            "r2_ci95": [
+              0.7555,
+              0.8058
+            ],
+            "r_mean": 0.8883
+          },
+          "M4_decomp_struct_pair_marg": {
+            "r2_mean": 0.8243,
+            "r2_ci95": [
+              0.7943,
+              0.8432
+            ],
+            "r_mean": 0.9105
+          }
+        },
+        "20pct": {
+          "M0_marg_only": {
+            "r2_mean": 0.0698,
+            "r2_ci95": [
+              -0.0329,
+              0.173
+            ],
+            "r_mean": 0.4144
+          },
+          "M1_struct_plus_marg": {
+            "r2_mean": 0.6018,
+            "r2_ci95": [
+              0.5459,
+              0.6357
+            ],
+            "r_mean": 0.7845
+          },
+          "M2_scaffold_unit_plus_marg": {
+            "r2_mean": 0.7945,
+            "r2_ci95": [
+              0.7716,
+              0.8148
+            ],
+            "r_mean": 0.8925
+          },
+          "M3_scaffold_scaled_plus_marg": {
+            "r2_mean": 0.802,
+            "r2_ci95": [
+              0.7791,
+              0.8188
+            ],
+            "r_mean": 0.8978
+          },
+          "M4_decomp_struct_pair_marg": {
+            "r2_mean": 0.8425,
+            "r2_ci95": [
+              0.8233,
+              0.8578
+            ],
+            "r_mean": 0.9193
+          }
+        },
+        "30pct": {
+          "M0_marg_only": {
+            "r2_mean": 0.1588,
+            "r2_ci95": [
+              0.0917,
+              0.206
+            ],
+            "r_mean": 0.4538
+          },
+          "M1_struct_plus_marg": {
+            "r2_mean": 0.6425,
+            "r2_ci95": [
+              0.6111,
+              0.6654
+            ],
+            "r_mean": 0.8053
+          },
+          "M2_scaffold_unit_plus_marg": {
+            "r2_mean": 0.8152,
+            "r2_ci95": [
+              0.8005,
+              0.8301
+            ],
+            "r_mean": 0.9042
+          },
+          "M3_scaffold_scaled_plus_marg": {
+            "r2_mean": 0.8231,
+            "r2_ci95": [
+              0.8096,
+              0.836
+            ],
+            "r_mean": 0.9083
+          },
+          "M4_decomp_struct_pair_marg": {
+            "r2_mean": 0.8593,
+            "r2_ci95": [
+              0.8477,
+              0.8713
+            ],
+            "r_mean": 0.9276
+          }
+        }
+      }
+    },
+    "B_to_A_q4": {
+      "src": "AB_q4",
+      "tgt": "BA_q4",
+      "by_frac": {
+        "5pct": {
+          "M0_marg_only": {
+            "r2_mean": -0.1559,
+            "r2_ci95": [
+              -0.3618,
+              -0.0402
+            ],
+            "r_mean": 0.2531
+          },
+          "M1_struct_plus_marg": {
+            "r2_mean": 0.4314,
+            "r2_ci95": [
+              0.3273,
+              0.5087
+            ],
+            "r_mean": 0.6852
+          },
+          "M2_scaffold_unit_plus_marg": {
+            "r2_mean": 0.6664,
+            "r2_ci95": [
+              0.6263,
+              0.7246
+            ],
+            "r_mean": 0.8213
+          },
+          "M3_scaffold_scaled_plus_marg": {
+            "r2_mean": 0.6731,
+            "r2_ci95": [
+              0.632,
+              0.7308
+            ],
+            "r_mean": 0.8259
+          },
+          "M4_decomp_struct_pair_marg": {
+            "r2_mean": 0.7082,
+            "r2_ci95": [
+              0.6619,
+              0.7459
+            ],
+            "r_mean": 0.8466
+          }
+        },
+        "10pct": {
+          "M0_marg_only": {
+            "r2_mean": -0.0525,
+            "r2_ci95": [
+              -0.2073,
+              0.0591
+            ],
+            "r_mean": 0.3452
+          },
+          "M1_struct_plus_marg": {
+            "r2_mean": 0.5386,
+            "r2_ci95": [
+              0.475,
+              0.5974
+            ],
+            "r_mean": 0.7486
+          },
+          "M2_scaffold_unit_plus_marg": {
+            "r2_mean": 0.7503,
+            "r2_ci95": [
+              0.7117,
+              0.7868
+            ],
+            "r_mean": 0.8683
+          },
+          "M3_scaffold_scaled_plus_marg": {
+            "r2_mean": 0.7556,
+            "r2_ci95": [
+              0.7226,
+              0.7924
+            ],
+            "r_mean": 0.8717
+          },
+          "M4_decomp_struct_pair_marg": {
+            "r2_mean": 0.7967,
+            "r2_ci95": [
+              0.7611,
+              0.8252
+            ],
+            "r_mean": 0.8946
+          }
+        },
+        "15pct": {
+          "M0_marg_only": {
+            "r2_mean": 0.0061,
+            "r2_ci95": [
+              -0.1643,
+              0.1099
+            ],
+            "r_mean": 0.4017
+          },
+          "M1_struct_plus_marg": {
+            "r2_mean": 0.5843,
+            "r2_ci95": [
+              0.5148,
+              0.6309
+            ],
+            "r_mean": 0.7782
+          },
+          "M2_scaffold_unit_plus_marg": {
+            "r2_mean": 0.7816,
+            "r2_ci95": [
+              0.748,
+              0.808
+            ],
+            "r_mean": 0.8855
+          },
+          "M3_scaffold_scaled_plus_marg": {
+            "r2_mean": 0.7875,
+            "r2_ci95": [
+              0.7574,
+              0.8112
+            ],
+            "r_mean": 0.8907
+          },
+          "M4_decomp_struct_pair_marg": {
+            "r2_mean": 0.8281,
+            "r2_ci95": [
+              0.8022,
+              0.8468
+            ],
+            "r_mean": 0.9124
+          }
+        },
+        "20pct": {
+          "M0_marg_only": {
+            "r2_mean": 0.0971,
+            "r2_ci95": [
+              -0.0099,
+              0.1967
+            ],
+            "r_mean": 0.4351
+          },
+          "M1_struct_plus_marg": {
+            "r2_mean": 0.6215,
+            "r2_ci95": [
+              0.566,
+              0.6522
+            ],
+            "r_mean": 0.7959
+          },
+          "M2_scaffold_unit_plus_marg": {
+            "r2_mean": 0.8023,
+            "r2_ci95": [
+              0.7798,
+              0.8214
+            ],
+            "r_mean": 0.8967
+          },
+          "M3_scaffold_scaled_plus_marg": {
+            "r2_mean": 0.8079,
+            "r2_ci95": [
+              0.79,
+              0.8247
+            ],
+            "r_mean": 0.9008
+          },
+          "M4_decomp_struct_pair_marg": {
+            "r2_mean": 0.847,
+            "r2_ci95": [
+              0.8286,
+              0.857
+            ],
+            "r_mean": 0.9216
+          }
+        },
+        "30pct": {
+          "M0_marg_only": {
+            "r2_mean": 0.1841,
+            "r2_ci95": [
+              0.1171,
+              0.2303
+            ],
+            "r_mean": 0.475
+          },
+          "M1_struct_plus_marg": {
+            "r2_mean": 0.6604,
+            "r2_ci95": [
+              0.6289,
+              0.6818
+            ],
+            "r_mean": 0.8157
+          },
+          "M2_scaffold_unit_plus_marg": {
+            "r2_mean": 0.8228,
+            "r2_ci95": [
+              0.8056,
+              0.834
+            ],
+            "r_mean": 0.9082
+          },
+          "M3_scaffold_scaled_plus_marg": {
+            "r2_mean": 0.8289,
+            "r2_ci95": [
+              0.8164,
+              0.8412
+            ],
+            "r_mean": 0.9114
+          },
+          "M4_decomp_struct_pair_marg": {
+            "r2_mean": 0.8638,
+            "r2_ci95": [
+              0.8518,
+              0.8744
+            ],
+            "r_mean": 0.93
+          }
+        }
+      }
+    },
+    "B_to_WithinA_iq2": {
+      "src": "BA_iq2",
+      "tgt": "AA_iq2",
+      "by_frac": {
+        "5pct": {
+          "M0_marg_only": {
+            "r2_mean": -0.1843,
+            "r2_ci95": [
+              -0.3284,
+              -0.0102
+            ],
+            "r_mean": 0.2253
+          },
+          "M1_struct_plus_marg": {
+            "r2_mean": 0.3137,
+            "r2_ci95": [
+              0.1939,
+              0.4184
+            ],
+            "r_mean": 0.6036
+          },
+          "M2_scaffold_unit_plus_marg": {
+            "r2_mean": 0.5623,
+            "r2_ci95": [
+              0.505,
+              0.621
+            ],
+            "r_mean": 0.7577
+          },
+          "M3_scaffold_scaled_plus_marg": {
+            "r2_mean": 0.5611,
+            "r2_ci95": [
+              0.504,
+              0.6145
+            ],
+            "r_mean": 0.7589
+          },
+          "M4_decomp_struct_pair_marg": {
+            "r2_mean": 0.5496,
+            "r2_ci95": [
+              0.4755,
+              0.6153
+            ],
+            "r_mean": 0.7518
+          }
+        },
+        "10pct": {
+          "M0_marg_only": {
+            "r2_mean": -0.0939,
+            "r2_ci95": [
+              -0.2651,
+              0.047
+            ],
+            "r_mean": 0.3189
+          },
+          "M1_struct_plus_marg": {
+            "r2_mean": 0.406,
+            "r2_ci95": [
+              0.3142,
+              0.4936
+            ],
+            "r_mean": 0.6695
+          },
+          "M2_scaffold_unit_plus_marg": {
+            "r2_mean": 0.6377,
+            "r2_ci95": [
+              0.5856,
+              0.6803
+            ],
+            "r_mean": 0.8059
+          },
+          "M3_scaffold_scaled_plus_marg": {
+            "r2_mean": 0.6374,
+            "r2_ci95": [
+              0.578,
+              0.683
+            ],
+            "r_mean": 0.8072
+          },
+          "M4_decomp_struct_pair_marg": {
+            "r2_mean": 0.6382,
+            "r2_ci95": [
+              0.5793,
+              0.6853
+            ],
+            "r_mean": 0.8078
+          }
+        },
+        "15pct": {
+          "M0_marg_only": {
+            "r2_mean": -0.0415,
+            "r2_ci95": [
+              -0.2817,
+              0.064
+            ],
+            "r_mean": 0.3687
+          },
+          "M1_struct_plus_marg": {
+            "r2_mean": 0.4455,
+            "r2_ci95": [
+              0.3676,
+              0.5049
+            ],
+            "r_mean": 0.6997
+          },
+          "M2_scaffold_unit_plus_marg": {
+            "r2_mean": 0.6661,
+            "r2_ci95": [
+              0.6097,
+              0.7023
+            ],
+            "r_mean": 0.8242
+          },
+          "M3_scaffold_scaled_plus_marg": {
+            "r2_mean": 0.6664,
+            "r2_ci95": [
+              0.6115,
+              0.7034
+            ],
+            "r_mean": 0.8263
+          },
+          "M4_decomp_struct_pair_marg": {
+            "r2_mean": 0.6691,
+            "r2_ci95": [
+              0.6197,
+              0.7094
+            ],
+            "r_mean": 0.8279
+          }
+        },
+        "20pct": {
+          "M0_marg_only": {
+            "r2_mean": 0.0556,
+            "r2_ci95": [
+              -0.0768,
+              0.1295
+            ],
+            "r_mean": 0.4072
+          },
+          "M1_struct_plus_marg": {
+            "r2_mean": 0.4946,
+            "r2_ci95": [
+              0.4282,
+              0.5463
+            ],
+            "r_mean": 0.7233
+          },
+          "M2_scaffold_unit_plus_marg": {
+            "r2_mean": 0.6987,
+            "r2_ci95": [
+              0.6599,
+              0.7273
+            ],
+            "r_mean": 0.8414
+          },
+          "M3_scaffold_scaled_plus_marg": {
+            "r2_mean": 0.6991,
+            "r2_ci95": [
+              0.6556,
+              0.7282
+            ],
+            "r_mean": 0.843
+          },
+          "M4_decomp_struct_pair_marg": {
+            "r2_mean": 0.7022,
+            "r2_ci95": [
+              0.6571,
+              0.7293
+            ],
+            "r_mean": 0.8448
+          }
+        },
+        "30pct": {
+          "M0_marg_only": {
+            "r2_mean": 0.1435,
+            "r2_ci95": [
+              0.0617,
+              0.2098
+            ],
+            "r_mean": 0.4436
+          },
+          "M1_struct_plus_marg": {
+            "r2_mean": 0.5461,
+            "r2_ci95": [
+              0.5102,
+              0.5804
+            ],
+            "r_mean": 0.7475
+          },
+          "M2_scaffold_unit_plus_marg": {
+            "r2_mean": 0.7288,
+            "r2_ci95": [
+              0.699,
+              0.7477
+            ],
+            "r_mean": 0.8561
+          },
+          "M3_scaffold_scaled_plus_marg": {
+            "r2_mean": 0.7296,
+            "r2_ci95": [
+              0.6987,
+              0.7477
+            ],
+            "r_mean": 0.8573
+          },
+          "M4_decomp_struct_pair_marg": {
+            "r2_mean": 0.7334,
+            "r2_ci95": [
+              0.7019,
+              0.7521
+            ],
+            "r_mean": 0.8595
+          }
+        }
+      }
+    }
+  },
+  "regime2_temporal_few_turn": {
+    "A_scaf_on_B_turns": {
+      "2": {
+        "n_cal_turns": 2,
+        "n_cal_tokens": 128,
+        "n_ho_turns": 23,
+        "n_ho_tokens": 1444,
+        "raw_k_turns_direct": {
+          "r2": 0.5623,
+          "r": 0.8867,
+          "rmse": 0.0194
+        },
+        "M0_marg_only": {
+          "r2": -0.0708,
+          "r": 0.3818,
+          "rmse": 0.03035
+        },
+        "M1_struct_plus_marg": {
+          "r2": 0.229,
+          "r": 0.653,
+          "rmse": 0.02575
+        },
+        "M3_scaffold_plus_marg": {
+          "r2": 0.4626,
+          "r": 0.8068,
+          "rmse": 0.0215
+        },
+        "M4_decomp_plus_marg": {
+          "r2": 0.4633,
+          "r": 0.8074,
+          "rmse": 0.02149
+        },
+        "gamma_struct": 0.0293,
+        "gamma_pair": 0.0256,
+        "zero_marg_heldout_r": {
+          "raw_k_turns": 0.9325,
+          "struct_only": 0.6316,
+          "frozen_scaffold": 0.8415
+        }
+      },
+      "3": {
+        "n_cal_turns": 3,
+        "n_cal_tokens": 195,
+        "n_ho_turns": 22,
+        "n_ho_tokens": 1377,
+        "raw_k_turns_direct": {
+          "r2": 0.7018,
+          "r": 0.9322,
+          "rmse": 0.01591
+        },
+        "M0_marg_only": {
+          "r2": 0.0322,
+          "r": 0.4313,
+          "rmse": 0.02866
+        },
+        "M1_struct_plus_marg": {
+          "r2": 0.3351,
+          "r": 0.6929,
+          "rmse": 0.02376
+        },
+        "M3_scaffold_plus_marg": {
+          "r2": 0.5632,
+          "r": 0.8427,
+          "rmse": 0.01926
+        },
+        "M4_decomp_plus_marg": {
+          "r2": 0.5642,
+          "r": 0.8433,
+          "rmse": 0.01923
+        },
+        "gamma_struct": 0.029,
+        "gamma_pair": 0.0275,
+        "zero_marg_heldout_r": {
+          "raw_k_turns": 0.9538,
+          "struct_only": 0.6336,
+          "frozen_scaffold": 0.8404
+        }
+      },
+      "5": {
+        "n_cal_turns": 5,
+        "n_cal_tokens": 344,
+        "n_ho_turns": 20,
+        "n_ho_tokens": 1228,
+        "raw_k_turns_direct": {
+          "r2": 0.8232,
+          "r": 0.9521,
+          "rmse": 0.01211
+        },
+        "M0_marg_only": {
+          "r2": 0.1273,
+          "r": 0.4448,
+          "rmse": 0.0269
+        },
+        "M1_struct_plus_marg": {
+          "r2": 0.4318,
+          "r": 0.7056,
+          "rmse": 0.0217
+        },
+        "M3_scaffold_plus_marg": {
+          "r2": 0.6604,
+          "r": 0.8537,
+          "rmse": 0.01678
+        },
+        "M4_decomp_plus_marg": {
+          "r2": 0.6617,
+          "r": 0.8544,
+          "rmse": 0.01675
+        },
+        "gamma_struct": 0.029,
+        "gamma_pair": 0.0272,
+        "zero_marg_heldout_r": {
+          "raw_k_turns": 0.969,
+          "struct_only": 0.6353,
+          "frozen_scaffold": 0.8418
+        }
+      },
+      "8": {
+        "n_cal_turns": 8,
+        "n_cal_tokens": 539,
+        "n_ho_turns": 17,
+        "n_ho_tokens": 1033,
+        "raw_k_turns_direct": {
+          "r2": 0.7964,
+          "r": 0.9538,
+          "rmse": 0.01276
+        },
+        "M0_marg_only": {
+          "r2": 0.1022,
+          "r": 0.4447,
+          "rmse": 0.02679
+        },
+        "M1_struct_plus_marg": {
+          "r2": 0.4088,
+          "r": 0.7084,
+          "rmse": 0.02174
+        },
+        "M3_scaffold_plus_marg": {
+          "r2": 0.6343,
+          "r": 0.8552,
+          "rmse": 0.0171
+        },
+        "M4_decomp_plus_marg": {
+          "r2": 0.6357,
+          "r": 0.856,
+          "rmse": 0.01707
+        },
+        "gamma_struct": 0.029,
+        "gamma_pair": 0.0272,
+        "zero_marg_heldout_r": {
+          "raw_k_turns": 0.9718,
+          "struct_only": 0.639,
+          "frozen_scaffold": 0.8437
+        }
+      },
+      "12": {
+        "n_cal_turns": 12,
+        "n_cal_tokens": 750,
+        "n_ho_turns": 13,
+        "n_ho_tokens": 822,
+        "raw_k_turns_direct": {
+          "r2": 0.5085,
+          "r": 0.9526,
+          "rmse": 0.01897
+        },
+        "M0_marg_only": {
+          "r2": -0.1584,
+          "r": 0.4457,
+          "rmse": 0.02912
+        },
+        "M1_struct_plus_marg": {
+          "r2": 0.1378,
+          "r": 0.7081,
+          "rmse": 0.02512
+        },
+        "M3_scaffold_plus_marg": {
+          "r2": 0.3365,
+          "r": 0.8472,
+          "rmse": 0.02204
+        },
+        "M4_decomp_plus_marg": {
+          "r2": 0.3381,
+          "r": 0.8481,
+          "rmse": 0.02201
+        },
+        "gamma_struct": 0.03,
+        "gamma_pair": 0.0285,
+        "zero_marg_heldout_r": {
+          "raw_k_turns": 0.9685,
+          "struct_only": 0.6356,
+          "frozen_scaffold": 0.8297
+        }
+      }
+    },
+    "B_scaf_on_A_turns": {
+      "2": {
+        "n_cal_turns": 2,
+        "n_cal_tokens": 95,
+        "n_ho_turns": 40,
+        "n_ho_tokens": 2789,
+        "raw_k_turns_direct": {
+          "r2": 0.5831,
+          "r": 0.87,
+          "rmse": 0.04986
+        },
+        "M0_marg_only": {
+          "r2": 0.2094,
+          "r": 0.6311,
+          "rmse": 0.06866
+        },
+        "M1_struct_plus_marg": {
+          "r2": 0.4107,
+          "r": 0.7602,
+          "rmse": 0.05927
+        },
+        "M3_scaffold_plus_marg": {
+          "r2": 0.5513,
+          "r": 0.8373,
+          "rmse": 0.05172
+        },
+        "M4_decomp_plus_marg": {
+          "r2": 0.5549,
+          "r": 0.8399,
+          "rmse": 0.05151
+        },
+        "gamma_struct": 0.0552,
+        "gamma_pair": 0.0388,
+        "zero_marg_heldout_r": {
+          "raw_k_turns": 0.8977,
+          "struct_only": 0.6559,
+          "frozen_scaffold": 0.8577
+        }
+      },
+      "3": {
+        "n_cal_turns": 3,
+        "n_cal_tokens": 158,
+        "n_ho_turns": 39,
+        "n_ho_tokens": 2726,
+        "raw_k_turns_direct": {
+          "r2": 0.7529,
+          "r": 0.9012,
+          "rmse": 0.03873
+        },
+        "M0_marg_only": {
+          "r2": 0.3606,
+          "r": 0.652,
+          "rmse": 0.0623
+        },
+        "M1_struct_plus_marg": {
+          "r2": 0.5578,
+          "r": 0.7862,
+          "rmse": 0.05181
+        },
+        "M3_scaffold_plus_marg": {
+          "r2": 0.6925,
+          "r": 0.8667,
+          "rmse": 0.04321
+        },
+        "M4_decomp_plus_marg": {
+          "r2": 0.6961,
+          "r": 0.8688,
+          "rmse": 0.04296
+        },
+        "gamma_struct": 0.0505,
+        "gamma_pair": 0.0346,
+        "zero_marg_heldout_r": {
+          "raw_k_turns": 0.9188,
+          "struct_only": 0.6539,
+          "frozen_scaffold": 0.8563
+        }
+      },
+      "5": {
+        "n_cal_turns": 5,
+        "n_cal_tokens": 285,
+        "n_ho_turns": 37,
+        "n_ho_tokens": 2599,
+        "raw_k_turns_direct": {
+          "r2": 0.8215,
+          "r": 0.9371,
+          "rmse": 0.03293
+        },
+        "M0_marg_only": {
+          "r2": 0.3977,
+          "r": 0.6768,
+          "rmse": 0.06048
+        },
+        "M1_struct_plus_marg": {
+          "r2": 0.5966,
+          "r": 0.8091,
+          "rmse": 0.0495
+        },
+        "M3_scaffold_plus_marg": {
+          "r2": 0.7374,
+          "r": 0.8908,
+          "rmse": 0.03994
+        },
+        "M4_decomp_plus_marg": {
+          "r2": 0.7408,
+          "r": 0.8928,
+          "rmse": 0.03968
+        },
+        "gamma_struct": 0.0544,
+        "gamma_pair": 0.0388,
+        "zero_marg_heldout_r": {
+          "raw_k_turns": 0.9515,
+          "struct_only": 0.6518,
+          "frozen_scaffold": 0.8551
+        }
+      },
+      "8": {
+        "n_cal_turns": 8,
+        "n_cal_tokens": 454,
+        "n_ho_turns": 34,
+        "n_ho_tokens": 2430,
+        "raw_k_turns_direct": {
+          "r2": 0.7885,
+          "r": 0.9303,
+          "rmse": 0.03605
+        },
+        "M0_marg_only": {
+          "r2": 0.3642,
+          "r": 0.6669,
+          "rmse": 0.06251
+        },
+        "M1_struct_plus_marg": {
+          "r2": 0.5611,
+          "r": 0.7998,
+          "rmse": 0.05194
+        },
+        "M3_scaffold_plus_marg": {
+          "r2": 0.7034,
+          "r": 0.8831,
+          "rmse": 0.04269
+        },
+        "M4_decomp_plus_marg": {
+          "r2": 0.7061,
+          "r": 0.8847,
+          "rmse": 0.0425
+        },
+        "gamma_struct": 0.0554,
+        "gamma_pair": 0.039,
+        "zero_marg_heldout_r": {
+          "raw_k_turns": 0.9508,
+          "struct_only": 0.6472,
+          "frozen_scaffold": 0.8528
+        }
+      },
+      "12": {
+        "n_cal_turns": 12,
+        "n_cal_tokens": 737,
+        "n_ho_turns": 30,
+        "n_ho_tokens": 2147,
+        "raw_k_turns_direct": {
+          "r2": 0.8713,
+          "r": 0.9576,
+          "rmse": 0.02711
+        },
+        "M0_marg_only": {
+          "r2": 0.41,
+          "r": 0.6815,
+          "rmse": 0.05804
+        },
+        "M1_struct_plus_marg": {
+          "r2": 0.6128,
+          "r": 0.8146,
+          "rmse": 0.04702
+        },
+        "M3_scaffold_plus_marg": {
+          "r2": 0.7673,
+          "r": 0.9002,
+          "rmse": 0.03645
+        },
+        "M4_decomp_plus_marg": {
+          "r2": 0.7694,
+          "r": 0.9019,
+          "rmse": 0.03628
+        },
+        "gamma_struct": 0.0597,
+        "gamma_pair": 0.0434,
+        "zero_marg_heldout_r": {
+          "raw_k_turns": 0.9743,
+          "struct_only": 0.6467,
+          "frozen_scaffold": 0.8566
+        }
+      },
+      "20": {
+        "n_cal_turns": 20,
+        "n_cal_tokens": 1269,
+        "n_ho_turns": 22,
+        "n_ho_tokens": 1615,
+        "raw_k_turns_direct": {
+          "r2": 0.5596,
+          "r": 0.9139,
+          "rmse": 0.04673
+        },
+        "M0_marg_only": {
+          "r2": 0.0722,
+          "r": 0.6096,
+          "rmse": 0.06782
+        },
+        "M1_struct_plus_marg": {
+          "r2": 0.2901,
+          "r": 0.757,
+          "rmse": 0.05933
+        },
+        "M3_scaffold_plus_marg": {
+          "r2": 0.4608,
+          "r": 0.8527,
+          "rmse": 0.05171
+        },
+        "M4_decomp_plus_marg": {
+          "r2": 0.4632,
+          "r": 0.8548,
+          "rmse": 0.05159
+        },
+        "gamma_struct": 0.0605,
+        "gamma_pair": 0.046,
+        "zero_marg_heldout_r": {
+          "raw_k_turns": 0.9697,
+          "struct_only": 0.6471,
+          "frozen_scaffold": 0.8608
+        }
+      }
+    }
+  }
+}

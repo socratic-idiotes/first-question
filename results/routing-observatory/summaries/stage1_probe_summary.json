@@ -1,0 +1,738 @@
+{
+  "protocol": "l19_vs_l23_stage1_v1",
+  "elapsed_s": 86.82,
+  "q4_full_nll_bits": 3.5962,
+  "base_nll_bits": 3.7201,
+  "arms": {
+    "SHUF_L19": {
+      "layer": 19,
+      "kind": "shuf",
+      "upstream_min_jacc": 1.0,
+      "at_layer_jacc_vs_base": 0.0165,
+      "at_layer_tokH": 5.3725,
+      "base_at_layer_tokH": 5.3725,
+      "ds_window_16_jacc_vs_base": 0.7318,
+      "ds_window_16_jacc_vs_q4": 0.6505,
+      "ds_window_16_shexp_mae": 0.00655,
+      "ds_window_16_hc_coh_mae": 0.00746,
+      "L39_jacc_vs_base": 0.8505,
+      "offsets": {
+        "+0": {
+          "layer": 19,
+          "jacc_vs_base": 0.0165,
+          "jacc_vs_q4": 0.018,
+          "shexp_mae": 0.0,
+          "hc_coh_mae": 0.00434
+        },
+        "+1": {
+          "layer": 20,
+          "jacc_vs_base": 0.6595,
+          "jacc_vs_q4": 0.6015,
+          "shexp_mae": 0.00992,
+          "hc_coh_mae": 0.00414
+        },
+        "+2": {
+          "layer": 21,
+          "jacc_vs_base": 0.6672,
+          "jacc_vs_q4": 0.578,
+          "shexp_mae": 0.00999,
+          "hc_coh_mae": 0.00776
+        },
+        "+3": {
+          "layer": 22,
+          "jacc_vs_base": 0.7539,
+          "jacc_vs_q4": 0.6352,
+          "shexp_mae": 0.00468,
+          "hc_coh_mae": 0.00807
+        },
+        "+4": {
+          "layer": 23,
+          "jacc_vs_base": 0.7063,
+          "jacc_vs_q4": 0.5868,
+          "shexp_mae": 0.00751,
+          "hc_coh_mae": 0.00908
+        },
+        "+7": {
+          "layer": 26,
+          "jacc_vs_base": 0.8039,
+          "jacc_vs_q4": 0.7162,
+          "shexp_mae": 0.00423,
+          "hc_coh_mae": 0.00774
+        },
+        "+8": {
+          "layer": 27,
+          "jacc_vs_base": 0.7039,
+          "jacc_vs_q4": 0.625,
+          "shexp_mae": 0.00533,
+          "hc_coh_mae": 0.00796
+        },
+        "+12": {
+          "layer": 31,
+          "jacc_vs_base": 0.7311,
+          "jacc_vs_q4": 0.6437,
+          "shexp_mae": 0.00765,
+          "hc_coh_mae": 0.00718
+        },
+        "+16": {
+          "layer": 35,
+          "jacc_vs_base": 0.7945,
+          "jacc_vs_q4": 0.7226,
+          "shexp_mae": 0.00462,
+          "hc_coh_mae": 0.00743
+        }
+      },
+      "nll_bits_base": 3.7201,
+      "nll_bits_arm": 3.7293,
+      "dnll_bits_vs_base": {
+        "mean": 0.00919,
+        "ci95": [
+          -0.05262,
+          0.06973
+        ],
+        "p2": 0.725
+      },
+      "top1_acc_base": 0.4566,
+      "top1_acc_arm": 0.4629,
+      "vocab_H_delta": 0.0301,
+      "mean_dS_crossing": 1e-05,
+      "mean_dS_downstream_all": -0.00258,
+      "mean_dS_downstream_16win": -0.00428,
+      "key_corridors": {
+        "L18->L26": {
+          "base": 0.3469,
+          "arm": 0.3455,
+          "delta": -0.0014
+        },
+        "L26->L18": {
+          "base": 0.3454,
+          "arm": 0.3454,
+          "delta": 0.0
+        },
+        "L18->L39": {
+          "base": 0.3745,
+          "arm": 0.3735,
+          "delta": -0.0009
+        },
+        "L22->L30": {
+          "base": 0.1435,
+          "arm": 0.1406,
+          "delta": -0.0029
+        },
+        "L30->L22": {
+          "base": 0.1255,
+          "arm": 0.124,
+          "delta": -0.0016
+        },
+        "L22->L39": {
+          "base": 0.259,
+          "arm": 0.2463,
+          "delta": -0.0127
+        },
+        "L18->L20": {
+          "base": 0.0663,
+          "arm": 0.0656,
+          "delta": -0.0007
+        }
+      },
+      "jacc_by_layer": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        0.0165,
+        0.6595,
+        0.6672,
+        0.7539,
+        0.7063,
+        0.7098,
+        0.7057,
+        0.8039,
+        0.7039,
+        0.7608,
+        0.7672,
+        0.7344,
+        0.7311,
+        0.7151,
+        0.7385,
+        0.7566,
+        0.7945,
+        0.7748,
+        0.797,
+        0.8291,
+        0.8505
+      ]
+    },
+    "SHUF_L23": {
+      "layer": 23,
+      "kind": "shuf",
+      "upstream_min_jacc": 1.0,
+      "at_layer_jacc_vs_base": 0.0181,
+      "at_layer_tokH": 5.3744,
+      "base_at_layer_tokH": 5.3744,
+      "ds_window_16_jacc_vs_base": 0.8112,
+      "ds_window_16_jacc_vs_q4": 0.6962,
+      "ds_window_16_shexp_mae": 0.00437,
+      "ds_window_16_hc_coh_mae": 0.0077,
+      "L39_jacc_vs_base": 0.874,
+      "offsets": {
+        "+0": {
+          "layer": 23,
+          "jacc_vs_base": 0.0181,
+          "jacc_vs_q4": 0.0203,
+          "shexp_mae": 0.0,
+          "hc_coh_mae": 0.028
+        },
+        "+1": {
+          "layer": 24,
+          "jacc_vs_base": 0.7961,
+          "jacc_vs_q4": 0.6719,
+          "shexp_mae": 0.00552,
+          "hc_coh_mae": 0.01997
+        },
+        "+2": {
+          "layer": 25,
+          "jacc_vs_base": 0.7715,
+          "jacc_vs_q4": 0.641,
+          "shexp_mae": 0.00738,
+          "hc_coh_mae": 0.0132
+        },
+        "+3": {
+          "layer": 26,
+          "jacc_vs_base": 0.81,
+          "jacc_vs_q4": 0.711,
+          "shexp_mae": 0.00468,
+          "hc_coh_mae": 0.0084
+        },
+        "+4": {
+          "layer": 27,
+          "jacc_vs_base": 0.7782,
+          "jacc_vs_q4": 0.6363,
+          "shexp_mae": 0.00397,
+          "hc_coh_mae": 0.0077
+        },
+        "+7": {
+          "layer": 30,
+          "jacc_vs_base": 0.7948,
+          "jacc_vs_q4": 0.6621,
+          "shexp_mae": 0.00427,
+          "hc_coh_mae": 0.00661
+        },
+        "+8": {
+          "layer": 31,
+          "jacc_vs_base": 0.7995,
+          "jacc_vs_q4": 0.6693,
+          "shexp_mae": 0.00603,
+          "hc_coh_mae": 0.00603
+        },
+        "+12": {
+          "layer": 35,
+          "jacc_vs_base": 0.8344,
+          "jacc_vs_q4": 0.7282,
+          "shexp_mae": 0.00364,
+          "hc_coh_mae": 0.00577
+        },
+        "+16": {
+          "layer": 39,
+          "jacc_vs_base": 0.874,
+          "jacc_vs_q4": 0.7898,
+          "shexp_mae": 0.00507,
+          "hc_coh_mae": 0.0065
+        }
+      },
+      "nll_bits_base": 3.7201,
+      "nll_bits_arm": 3.7651,
+      "dnll_bits_vs_base": {
+        "mean": 0.04497,
+        "ci95": [
+          0.00538,
+          0.08209
+        ],
+        "p2": 0.029
+      },
+      "top1_acc_base": 0.4566,
+      "top1_acc_arm": 0.4608,
+      "vocab_H_delta": 0.0509,
+      "mean_dS_crossing": -0.00022,
+      "mean_dS_downstream_all": -0.00437,
+      "mean_dS_downstream_16win": -0.00437,
+      "key_corridors": {
+        "L18->L26": {
+          "base": 0.3469,
+          "arm": 0.3414,
+          "delta": -0.0055
+        },
+        "L26->L18": {
+          "base": 0.3454,
+          "arm": 0.3431,
+          "delta": -0.0024
+        },
+        "L18->L39": {
+          "base": 0.3745,
+          "arm": 0.3712,
+          "delta": -0.0033
+        },
+        "L22->L30": {
+          "base": 0.1435,
+          "arm": 0.1451,
+          "delta": 0.0016
+        },
+        "L30->L22": {
+          "base": 0.1255,
+          "arm": 0.1266,
+          "delta": 0.0011
+        },
+        "L22->L39": {
+          "base": 0.259,
+          "arm": 0.2541,
+          "delta": -0.0049
+        },
+        "L22->L24": {
+          "base": 0.0862,
+          "arm": 0.1002,
+          "delta": 0.0139
+        }
+      },
+      "jacc_by_layer": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        0.0181,
+        0.7961,
+        0.7715,
+        0.81,
+        0.7782,
+        0.8082,
+        0.8149,
+        0.7948,
+        0.7995,
+        0.7873,
+        0.7819,
+        0.8084,
+        0.8344,
+        0.8265,
+        0.832,
+        0.8618,
+        0.874
+      ]
+    },
+    "Q4_L19": {
+      "layer": 19,
+      "kind": "q4",
+      "upstream_min_jacc": 1.0,
+      "at_layer_jacc_vs_base": 0.9547,
+      "at_layer_tokH": 5.3731,
+      "base_at_layer_tokH": 5.3725,
+      "ds_window_16_jacc_vs_base": 0.8596,
+      "ds_window_16_jacc_vs_q4": 0.6878,
+      "ds_window_16_shexp_mae": 0.00303,
+      "ds_window_16_hc_coh_mae": 0.0035,
+      "L39_jacc_vs_base": 0.9116,
+      "offsets": {
+        "+0": {
+          "layer": 19,
+          "jacc_vs_base": 0.9547,
+          "jacc_vs_q4": 0.6904,
+          "shexp_mae": 0.00082,
+          "hc_coh_mae": 0.0018
+        },
+        "+1": {
+          "layer": 20,
+          "jacc_vs_base": 0.8635,
+          "jacc_vs_q4": 0.6931,
+          "shexp_mae": 0.00348,
+          "hc_coh_mae": 0.0016
+        },
+        "+2": {
+          "layer": 21,
+          "jacc_vs_base": 0.843,
+          "jacc_vs_q4": 0.6366,
+          "shexp_mae": 0.00372,
+          "hc_coh_mae": 0.00308
+        },
+        "+3": {
+          "layer": 22,
+          "jacc_vs_base": 0.8865,
+          "jacc_vs_q4": 0.6657,
+          "shexp_mae": 0.00198,
+          "hc_coh_mae": 0.00313
+        },
+        "+4": {
+          "layer": 23,
+          "jacc_vs_base": 0.8429,
+          "jacc_vs_q4": 0.6268,
+          "shexp_mae": 0.00352,
+          "hc_coh_mae": 0.00382
+        },
+        "+7": {
+          "layer": 26,
+          "jacc_vs_base": 0.8916,
+          "jacc_vs_q4": 0.7298,
+          "shexp_mae": 0.00208,
+          "hc_coh_mae": 0.00379
+        },
+        "+8": {
+          "layer": 27,
+          "jacc_vs_base": 0.842,
+          "jacc_vs_q4": 0.6606,
+          "shexp_mae": 0.00262,
+          "hc_coh_mae": 0.00379
+        },
+        "+12": {
+          "layer": 31,
+          "jacc_vs_base": 0.8504,
+          "jacc_vs_q4": 0.6869,
+          "shexp_mae": 0.00379,
+          "hc_coh_mae": 0.00367
+        },
+        "+16": {
+          "layer": 35,
+          "jacc_vs_base": 0.8784,
+          "jacc_vs_q4": 0.7438,
+          "shexp_mae": 0.00241,
+          "hc_coh_mae": 0.00399
+        }
+      },
+      "nll_bits_base": 3.7201,
+      "nll_bits_arm": 3.7081,
+      "dnll_bits_vs_base": {
+        "mean": -0.01203,
+        "ci95": [
+          -0.05652,
+          0.02931
+        ],
+        "p2": 0.596
+      },
+      "top1_acc_base": 0.4566,
+      "top1_acc_arm": 0.464,
+      "vocab_H_delta": -0.012,
+      "mean_dS_crossing": -0.00018,
+      "mean_dS_downstream_all": 0.0003,
+      "mean_dS_downstream_16win": 5e-05,
+      "key_corridors": {
+        "L18->L26": {
+          "base": 0.3469,
+          "arm": 0.3364,
+          "delta": -0.0106
+        },
+        "L26->L18": {
+          "base": 0.3454,
+          "arm": 0.3444,
+          "delta": -0.001
+        },
+        "L18->L39": {
+          "base": 0.3745,
+          "arm": 0.3729,
+          "delta": -0.0016
+        },
+        "L22->L30": {
+          "base": 0.1435,
+          "arm": 0.1465,
+          "delta": 0.003
+        },
+        "L30->L22": {
+          "base": 0.1255,
+          "arm": 0.1262,
+          "delta": 0.0007
+        },
+        "L22->L39": {
+          "base": 0.259,
+          "arm": 0.2475,
+          "delta": -0.0115
+        },
+        "L18->L20": {
+          "base": 0.0663,
+          "arm": 0.0652,
+          "delta": -0.0011
+        }
+      },
+      "jacc_by_layer": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        0.9547,
+        0.8635,
+        0.843,
+        0.8865,
+        0.8429,
+        0.8644,
+        0.8464,
+        0.8916,
+        0.842,
+        0.8755,
+        0.8734,
+        0.849,
+        0.8504,
+        0.8429,
+        0.8346,
+        0.8686,
+        0.8784,
+        0.8787,
+        0.8822,
+        0.9013,
+        0.9116
+      ]
+    },
+    "Q4_L23": {
+      "layer": 23,
+      "kind": "q4",
+      "upstream_min_jacc": 1.0,
+      "at_layer_jacc_vs_base": 0.955,
+      "at_layer_tokH": 5.374,
+      "base_at_layer_tokH": 5.3744,
+      "ds_window_16_jacc_vs_base": 0.9044,
+      "ds_window_16_jacc_vs_q4": 0.7137,
+      "ds_window_16_shexp_mae": 0.00201,
+      "ds_window_16_hc_coh_mae": 0.00274,
+      "L39_jacc_vs_base": 0.9275,
+      "offsets": {
+        "+0": {
+          "layer": 23,
+          "jacc_vs_base": 0.955,
+          "jacc_vs_q4": 0.6281,
+          "shexp_mae": 0.00179,
+          "hc_coh_mae": 0.00375
+        },
+        "+1": {
+          "layer": 24,
+          "jacc_vs_base": 0.9139,
+          "jacc_vs_q4": 0.6993,
+          "shexp_mae": 0.00212,
+          "hc_coh_mae": 0.00278
+        },
+        "+2": {
+          "layer": 25,
+          "jacc_vs_base": 0.8945,
+          "jacc_vs_q4": 0.6653,
+          "shexp_mae": 0.00277,
+          "hc_coh_mae": 0.00269
+        },
+        "+3": {
+          "layer": 26,
+          "jacc_vs_base": 0.9131,
+          "jacc_vs_q4": 0.7332,
+          "shexp_mae": 0.00175,
+          "hc_coh_mae": 0.00275
+        },
+        "+4": {
+          "layer": 27,
+          "jacc_vs_base": 0.8917,
+          "jacc_vs_q4": 0.6569,
+          "shexp_mae": 0.00192,
+          "hc_coh_mae": 0.00275
+        },
+        "+7": {
+          "layer": 30,
+          "jacc_vs_base": 0.8988,
+          "jacc_vs_q4": 0.6797,
+          "shexp_mae": 0.00204,
+          "hc_coh_mae": 0.00267
+        },
+        "+8": {
+          "layer": 31,
+          "jacc_vs_base": 0.8932,
+          "jacc_vs_q4": 0.6808,
+          "shexp_mae": 0.00291,
+          "hc_coh_mae": 0.00258
+        },
+        "+12": {
+          "layer": 35,
+          "jacc_vs_base": 0.9105,
+          "jacc_vs_q4": 0.7452,
+          "shexp_mae": 0.00176,
+          "hc_coh_mae": 0.00277
+        },
+        "+16": {
+          "layer": 39,
+          "jacc_vs_base": 0.9275,
+          "jacc_vs_q4": 0.8045,
+          "shexp_mae": 0.00228,
+          "hc_coh_mae": 0.00313
+        }
+      },
+      "nll_bits_base": 3.7201,
+      "nll_bits_arm": 3.7307,
+      "dnll_bits_vs_base": {
+        "mean": 0.01055,
+        "ci95": [
+          -0.01032,
+          0.02788
+        ],
+        "p2": 0.282
+      },
+      "top1_acc_base": 0.4566,
+      "top1_acc_arm": 0.4629,
+      "vocab_H_delta": -0.0007,
+      "mean_dS_crossing": -0.00092,
+      "mean_dS_downstream_all": -0.00024,
+      "mean_dS_downstream_16win": -0.00024,
+      "key_corridors": {
+        "L18->L26": {
+          "base": 0.3469,
+          "arm": 0.3443,
+          "delta": -0.0026
+        },
+        "L26->L18": {
+          "base": 0.3454,
+          "arm": 0.3515,
+          "delta": 0.0061
+        },
+        "L18->L39": {
+          "base": 0.3745,
+          "arm": 0.3718,
+          "delta": -0.0027
+        },
+        "L22->L30": {
+          "base": 0.1435,
+          "arm": 0.1434,
+          "delta": -0.0001
+        },
+        "L30->L22": {
+          "base": 0.1255,
+          "arm": 0.1271,
+          "delta": 0.0016
+        },
+        "L22->L39": {
+          "base": 0.259,
+          "arm": 0.2537,
+          "delta": -0.0053
+        },
+        "L22->L24": {
+          "base": 0.0862,
+          "arm": 0.0878,
+          "delta": 0.0016
+        }
+      },
+      "jacc_by_layer": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        0.955,
+        0.9139,
+        0.8945,
+        0.9131,
+        0.8917,
+        0.9143,
+        0.8995,
+        0.8988,
+        0.8932,
+        0.8862,
+        0.8881,
+        0.8944,
+        0.9105,
+        0.9094,
+        0.9097,
+        0.9248,
+        0.9275
+      ]
+    }
+  },
+  "head_to_head": {
+    "SHUF_L19_vs_SHUF_L23": {
+      "nll_diff_a1_minus_a2": {
+        "mean": -0.03578,
+        "ci95": [
+          -0.07288,
+          0.00886
+        ],
+        "p2": 0.111
+      },
+      "ds16_jacc_diff_a1_minus_a2": {
+        "mean": -0.07946,
+        "ci95": [
+          -0.09393,
+          -0.06548
+        ],
+        "p2": 0.0
+      }
+    },
+    "Q4_L19_vs_Q4_L23": {
+      "nll_diff_a1_minus_a2": {
+        "mean": -0.02259,
+        "ci95": [
+          -0.06212,
+          0.011
+        ],
+        "p2": 0.212
+      },
+      "ds16_jacc_diff_a1_minus_a2": {
+        "mean": -0.04478,
+        "ci95": [
+          -0.05147,
+          -0.03784
+        ],
+        "p2": 0.0
+      }
+    }
+  }
+}
